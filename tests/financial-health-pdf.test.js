@@ -65,3 +65,19 @@ test('yearless candidate can be corrected and manually confirmed',()=>{
  const clean=P.validateReviewedRows([{day:c[0].day,description:c[0].description,amount:'-75.00'}]);
  assert.equal(clean[0].amount,-75);
 });
+
+test('exposes statement amount candidates without automatically selecting running balance',()=>{
+ const [row]=P.extractBankCandidates(['06/01 Facebook ••2572 89.16 1234.00'],{statementYear:2026});
+ assert.equal(row.day,'2026-06-01');
+ assert.equal(row.description,'Facebook ••2572');
+ assert.equal(row.amount,null);
+ assert.deepEqual(row.candidateAmounts.map(c=>c.magnitude),[89.16,1234]);
+ assert.equal(row.candidateAmounts[0].sign,null);
+ assert.match(row.warning,/Multiple monetary/);
+});
+test('single unsigned PDF amount stays for explicit directional review',()=>{
+ const [row]=P.extractBankCandidates(['06/01 Facebook ••2572 89.16'],{statementYear:2026});
+ assert.equal(row.amount,null);
+ assert.deepEqual(row.candidateAmounts.map(c=>c.magnitude),[89.16]);
+ assert.equal(row.candidateAmounts[0].sign,null);
+});
