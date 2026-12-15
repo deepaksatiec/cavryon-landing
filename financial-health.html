@@ -173,7 +173,20 @@ function pdfRowView(rows,rawLines=[]){
         const option=document.createElement('option');
         const signed=sign==='out'?-candidate.magnitude:candidate.magnitude;
         option.value=String(signed);
-        option.textContent=(sign==='out'?'Money out −
+        option.textContent=(sign==='out'?'Money out -$':'Money in +$')+candidate.magnitude.toFixed(2)+(r.candidateAmounts.length>1?' · check statement column':'');
+        chooser.appendChild(option);
+      }
+    }
+    chooser.addEventListener('change',()=>{if(chooser.value)amt.value=chooser.value});
+    amountCell.appendChild(chooser);
+    const hint=document.createElement('small');
+    hint.textContent=r.warning||'Confirm amount and direction against the statement.';
+    hint.style.cssText='display:block;margin-top:6px;font-size:11px;color:#83622b';
+    amountCell.appendChild(hint);
+  }
+  tr.appendChild(amountCell);
+  const pg=document.createElement('td');pg.textContent=r.page||'—';tr.appendChild(pg);
+  $('pdfRows').appendChild(tr);
  });
  $('pdfReview').hidden=false;
  $('pdfStatus').textContent=rows.length+' candidate transaction lines found. Positive numbers are money in and negative numbers are money out when the statement convention is confirmed. Review all entries against the PDF. If something is missing, add a row manually. The preview does not establish statement completeness.';
