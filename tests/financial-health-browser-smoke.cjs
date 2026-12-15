@@ -16,11 +16,16 @@ const { chromium } = require('playwright');
   ['payouts','date,amount\n2026-12-01,225.00','1']
  ];
  for(const [id,csv,expected] of uploads){
-  await page.locator('#'+id).setInputFiles({name:id+'.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+  const [chooser]=await Promise.all([
+   page.waitForEvent('filechooser'),
+   page.locator('label[for="'+id+'"].upload-trigger').click()
+  ]);
+  await chooser.setFiles({name:id+'.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
   await page.waitForFunction((id)=>document.getElementById('status').textContent.includes(id+':'),id);
   if(id==='bank'&&!((await page.locator('#movement').innerText()).includes(expected)))throw new Error('Bank upload failed: '+await page.locator('#status').innerText());
   if(id==='shopify'&&!((await page.locator('#sales').innerText()).includes(expected)))throw new Error('Shopify upload failed');
   if(id==='meta'&&!((await page.locator('#adspend').innerText()).includes(expected)))throw new Error('Meta upload failed');
+  if(!(await page.locator('#'+id+'Result').innerText()).includes('rows loaded'))throw new Error('Upload success feedback missing for '+id);
  }
  const matched=await page.locator('#matched').innerText();
  if(matched!=='1')throw new Error('Shopify payout-to-bank upload failed; matched '+matched);
@@ -36,7 +41,11 @@ const { chromium } = require('playwright');
    })})
   };
  });
- await page.locator('#bankPdf').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 test stub')});
+ const [pdfChooser]=await Promise.all([
+   page.waitForEvent('filechooser'),
+   page.locator('label[for="bankPdf"].upload-trigger').click()
+ ]);
+ await pdfChooser.setFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 test stub')});
  await page.waitForFunction(()=>document.getElementById('pdfReview').hidden===false);
  const rows=await page.locator('#pdfRows tr').count();
  if(rows!==1)throw new Error('PDF upload did not render review row');
