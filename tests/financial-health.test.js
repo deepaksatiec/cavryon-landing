@@ -94,3 +94,11 @@ test('invalid payout day never matches',()=>{
  assert.equal(r.matched.length,0);
  assert.equal(r.unmatched.length,1);
 });
+
+test('Shopify order continuation lines do not inflate revenue or trigger rejection',()=>{
+ const p=F.parseSource('shopify','Name,Created at,Total\n#101,2026-11-01,150.25\n#101,2026-11-01,\n#102,2026-11-02,60.00');
+ assert.equal(p.entries.length,2);
+ assert.equal(p.skipped,1);
+ assert.equal(p.rejected,0);
+ assert.equal(F.total({shopify:p.entries},'shopify',['2026-11']),210.25);
+});
