@@ -52,3 +52,45 @@ test('invalid forecast inputs fail closed',()=>{
  assert.throws(()=>F.forecast({opening:100,receipts:-1,payments:0,commitment:20,due:1}),/Invalid/);
  assert.throws(()=>F.forecast({opening:NaN,receipts:1,payments:0,commitment:20,due:1}),/numbers/);
 });
+
+test('payout CSV retains exact dates and payout identifiers',()=>{
+ const p=F.parseSource('payouts','date,amount,payout_id\n2026-11-03,219.50,po_123');
+ assert.equal(p.entries[0].day,'2026-11-03');
+ assert.equal(p.entries[0].payoutId,'po_123');
+});
+test('uniquely matches Shopify payout to explicitly labeled bank deposit',()=>{
+ const payouts=F.parseSource('payouts','date,amount\n2026-11-03,219.50').entries;
+ const bank=F.parseSource('bank','date,description,amount\n2026-11-05,SHOPIFY TRANSFER,219.50').entries;
+ const r=F.reconcilePayouts(payouts,bank);
+ assert.equal(r.matched.length,1);
+ assert.equal(r.matchedAmount,219.5);
+ assert.equal(r.unmatched.length,0);
+});
+test('does not match unlabeled bank credits or different amounts',()=>{
+ const payouts=F.parseSource('payouts','date,amount\n2026-11-03,219.50').entries;
+ const bank=F.parseSource('bank','date,description,amount\n2026-11-04,Bank transfer,219.50\n2026-11-04,SHOPIFY PAYOUT,219.49').entries;
+ const r=F.reconcilePayouts(payouts,bank);
+ assert.equal(r.matched.length,0);
+ assert.equal(r.unmatched.length,1);
+});
+test('ambiguous bank matches remain unresolved',()=>{
+ const payouts=F.parseSource('payouts','date,amount\n2026-11-03,219.50').entries;
+ const bank=F.parseSource('bank','date,description,amount\n2026-11-04,SHOPIFY ONE,219.50\n2026-11-05,SHOPIFY TWO,219.50').entries;
+ const r=F.reconcilePayouts(payouts,bank);
+ assert.equal(r.matched.length,0);
+ assert.equal(r.ambiguous.length,1);
+});
+test('same bank deposit cannot satisfy two payouts',()=>{
+ const payouts=F.parseSource('payouts','date,amount\n2026-11-03,219.50\n2026-11-04,219.50').entries;
+ const bank=F.parseSource('bank','date,description,amount\n2026-11-05,SHOPIFY PAYOUT,219.50').entries;
+ const r=F.reconcilePayouts(payouts,bank);
+ assert.equal(r.matched.length,0);
+ assert.equal(r.ambiguous.length,2);
+});
+test('invalid payout day never matches',()=>{
+ const payouts=[{date:'2026-11',day:null,amount:219.5}];
+ const bank=F.parseSource('bank','date,description,amount\n2026-11-05,SHOPIFY PAYOUT,219.50').entries;
+ const r=F.reconcilePayouts(payouts,bank);
+ assert.equal(r.matched.length,0);
+ assert.equal(r.unmatched.length,1);
+});
