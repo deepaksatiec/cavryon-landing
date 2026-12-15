@@ -1,0 +1,48 @@
+const { chromium } = require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({acceptDownloads:true});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ await page.goto('http://127.0.0.1:8765/financial-health.html',{waitUntil:'load'});
+ await page.waitForSelector('#sales');
+ const sample=await page.locator('#sales').innerText();
+ if(!sample.includes('$'))throw new Error('Initial sample dashboard did not render; errors: '+errors.join(' | '));
+ const uploads=[
+  ['bank','date,description,amount\n2026-12-01,SHOPIFY PAYOUT,225.00\n2026-12-02,SHIPPING,-55.00','170'],
+  ['shopify','created_at,total_price\n2026-12-01,400.00','$400'],
+  ['meta','date_start,spend\n2026-12-01,30.00','$30'],
+  ['payouts','date,amount\n2026-12-01,225.00','1']
+ ];
+ for(const [id,csv,expected] of uploads){
+  await page.locator('#'+id).setInputFiles({name:id+'.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+  await page.waitForFunction((id)=>document.getElementById('status').textContent.includes(id+':'),id);
+  if(id==='bank'&&!((await page.locator('#movement').innerText()).includes(expected)))throw new Error('Bank upload failed: '+await page.locator('#status').innerText());
+  if(id==='shopify'&&!((await page.locator('#sales').innerText()).includes(expected)))throw new Error('Shopify upload failed');
+  if(id==='meta'&&!((await page.locator('#adspend').innerText()).includes(expected)))throw new Error('Meta upload failed');
+ }
+ const matched=await page.locator('#matched').innerText();
+ if(matched!=='1')throw new Error('Shopify payout-to-bank upload failed; matched '+matched);
+ // Stub PDF.js only to exercise the browser's event-handling and user confirmation.
+ await page.evaluate(()=>{
+  window.pdfjsLib={
+   GlobalWorkerOptions:{},
+   getDocument:()=>({promise:Promise.resolve({
+    numPages:1,
+    getPage:async()=>({getTextContent:async()=>({items:[
+     {str:'12/08/2026 SHOPIFY PAYOUT -$42.00',transform:[1,0,0,1,10,90]}
+    ]})})
+   })})
+  };
+ });
+ await page.locator('#bankPdf').setInputFiles({name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 test stub')});
+ await page.waitForFunction(()=>document.getElementById('pdfReview').hidden===false);
+ const rows=await page.locator('#pdfRows tr').count();
+ if(rows!==1)throw new Error('PDF upload did not render review row');
+ await page.locator('#confirmPdf').click();
+ if(!(await page.locator('#status').innerText()).includes('Imported 1'))throw new Error('PDF review confirmation failed');
+ if(errors.length)throw new Error('Browser page errors: '+errors.join(' | '));
+ await browser.close();
+ console.log('Financial Health browser smoke: CSV uploads, PDF review, and calculations PASS');
+})().catch(e=>{console.error(e);process.exitCode=1;});
