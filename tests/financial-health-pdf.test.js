@@ -28,7 +28,7 @@ test('does not mistake opening balance, invalid dates, or multi-amount rows for 
  ]);
  assert.equal(rows.length,1);
  assert.equal(rows[0].amount,-40);
- assert.match(rows[0].warning,/Multiple monetary/);
+ assert.match(rows[0].warning,/Unique signed/);
 });
 test('validates owner-reviewed rows and retains dates',()=>{
  const out=P.validateReviewedRows([{day:'2026-12-08',description:'Office supplies',amount:'-59.99'}]);
@@ -49,7 +49,7 @@ test('supports yearless month/day bank statement layouts after year verification
  assert.equal(c.length,3);
  assert.equal(c[0].day,'2026-06-03');
  assert.equal(c[0].amount,-45);
- assert.match(c[0].warning,/Multiple monetary/);
+ assert.match(c[0].warning,/Unique signed/);
  assert.equal(c[1].amount,null);
  assert.equal(c[2].amount,-75);
 });
