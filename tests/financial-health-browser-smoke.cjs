@@ -13,7 +13,12 @@ const { chromium } = require('playwright');
  const adsBarLabels=page.locator('#bars .ads-value');
  if((await salesBarLabels.count())!==6||(await adsBarLabels.count())!==6)
   throw new Error('Six monthly dollar labels were not rendered for both series');
- if(!(await salesBarLabels.first().innerText()).startsWith('
+ if((await salesBarLabels.first().innerText()).charCodeAt(0)!==36||
+    (await adsBarLabels.first().innerText()).charCodeAt(0)!==36)
+  throw new Error('Dollar amount labels missing currency prefix');
+ const exactTooltip=await page.locator('#bars .b').first().getAttribute('title');
+ if(!exactTooltip||!exactTooltip.includes('Shopify orders: '))
+  throw new Error('Exact dollar hover tooltip missing');
  if(!sample.includes('$'))throw new Error('Initial sample dashboard did not render; errors: '+errors.join(' | '));
  const uploads=[
   ['bank','date,description,amount\n2026-12-01,SHOPIFY PAYOUT,225.00\n2026-12-02,SHIPPING,-55.00','170'],
