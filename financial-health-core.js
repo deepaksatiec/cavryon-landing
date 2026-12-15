@@ -9,7 +9,8 @@
 const aliases={
  bank:{dates:['date','transactiondate','posteddate'],amount:['amount','transactionamount','netamount'],credit:['credit','deposit'],debit:['debit','withdrawal']},
  shopify:{dates:['createdat','created_at','date','processedat','processed_at'],amount:['totalprice','total_price','total']},
- meta:{dates:['datestart','date_start','day','date'],amount:['spend','amountspent','amount_spent']}
+ meta:{dates:['datestart','date_start','day','date'],amount:['spend','amountspent','amount_spent']},
+ payouts:{dates:['date','payoutdate','payout_date','issuedat'],amount:['amount','net','netamount','net_amount']}
 };
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function csvRows(text){
@@ -52,6 +53,17 @@ function month(value){
  }
  return null;
 }
+function isoDay(input){
+ const value=String(input||'').trim();
+ const iso=value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+ const us=value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ let y,m,d;
+ if(iso){y=+iso[1];m=+iso[2];d=+iso[3]}
+ else if(us){y=+us[3];m=+us[1];d=+us[2]}
+ else return null;
+ const time=Date.UTC(y,m-1,d),check=new Date(time);
+ return check.getUTCFullYear()===y&&check.getUTCMonth()===m-1&&check.getUTCDate()===d?new Date(time).toISOString().slice(0,10):null;
+}
 function parseSource(type,text){
  const spec=aliases[type];if(!spec)throw new Error('Unsupported file type.');
  const parsed=csvRows(text);
@@ -72,10 +84,41 @@ function parseSource(type,text){
    }
   }else value=amount(pick(r,spec.amount));
   if(!date||!Number.isFinite(value)){rejected++;continue}
-  entries.push({date,amount:value});
+  const day=isoDay(pick(r,spec.dates));
+  const description=String(pick(r,['description','details','memo','name','merchant','transactiondescription'])||'').slice(0,250);
+  const payoutId=String(pick(r,['payoutid','payout_id','id'])||'').slice(0,100);
+  entries.push({date,day,amount:value,description,payoutId});
  }
  if(parsed.rows.length&&!entries.length)throw new Error('No valid transactions found in '+type+' CSV.');
  return {entries,rejected};
+}
+// Conservative payout matching, not a proof of full bank reconciliation.
+// A bank row must explicitly mention Shopify, have the exact net amount,
+// and have a transaction date within 7 days of the payout date.
+// Any ambiguous multiple candidates remain unresolved.
+function reconcilePayouts(payouts,bank){
+ if(!Array.isArray(payouts)||!Array.isArray(bank))throw new Error('Invalid reconciliation inputs');
+ const candidates=[],ambiguous=[],unmatched=[];
+ const used=new Set();
+ const dayNumber=d=>d?Date.parse(d+'T00:00:00Z')/86400000:NaN;
+ const bankRows=bank.map((r,i)=>({...r,index:i})).filter(r=>r.amount>0&&r.day&&/shopify/i.test(r.description||''));
+ for(const [pindex,p] of payouts.entries()){
+  if(!p.day||!Number.isFinite(p.amount)||p.amount<=0){unmatched.push({payoutIndex:pindex,reason:'Missing valid positive amount or payout date'});continue;}
+  const possible=bankRows.filter(b=>Math.abs(dayNumber(b.day)-dayNumber(p.day))<=7&&Math.abs(Math.round(b.amount*100)-Math.round(p.amount*100))===0);
+  if(possible.length!==1){(possible.length>1?ambiguous:unmatched).push({payoutIndex:pindex,reason:possible.length?'Multiple matching bank deposits':'No unique Shopify-labeled bank deposit'});continue;}
+  candidates.push({payoutIndex:pindex,bankIndex:possible[0].index,amount:p.amount});
+ }
+ const bankCounts=new Map();
+ for(const c of candidates)bankCounts.set(c.bankIndex,(bankCounts.get(c.bankIndex)||0)+1);
+ const matched=[];
+ for(const c of candidates){
+  if(bankCounts.get(c.bankIndex)>1){ambiguous.push({payoutIndex:c.payoutIndex,reason:'Bank deposit could match multiple payouts'});continue;}
+  used.add(c.bankIndex);matched.push(c);
+ }
+ const unmatchedBank=bankRows.filter(b=>!used.has(b.index)).map(b=>({bankIndex:b.index,amount:b.amount}));
+ return {matched,ambiguous,unmatched,unmatchedBank,
+  matchedAmount:matched.reduce((n,x)=>n+x.amount,0),
+  payoutAmount:payouts.reduce((n,x)=>n+(Number.isFinite(x.amount)?x.amount:0),0)};
 }
 function monthsFor(sources){
  const dates=Object.values(sources).flat().map(x=>x.date).sort();
@@ -98,5 +141,5 @@ function forecast({opening,receipts,payments,commitment,due}){
  });
  return {weeks,closing:cash,lowest};
 }
-return {csvRows,parseSource,amount,month,monthsFor,total,forecast};
+return {csvRows,parseSource,amount,month,isoDay,reconcilePayouts,monthsFor,total,forecast};
 });
