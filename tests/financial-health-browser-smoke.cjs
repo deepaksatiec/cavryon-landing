@@ -2,6 +2,7 @@ const { chromium } = require('playwright');
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({acceptDownloads:true});
+ page.setDefaultTimeout(10000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
@@ -54,4 +55,4 @@ const { chromium } = require('playwright');
  if(errors.length)throw new Error('Browser page errors: '+errors.join(' | '));
  await browser.close();
  console.log('Financial Health browser smoke: CSV uploads, PDF review, and calculations PASS');
-})().catch(e=>{console.error(e);process.exitCode=1;});
+})().catch(e=>{console.error(e);process.exit(1);});
