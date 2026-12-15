@@ -26,7 +26,9 @@ test('does not mistake opening balance, invalid dates, or multi-amount rows for 
   '12/02/2026 VENDOR -$40.00 $700.00',
   'Statement number 2026-12-01'
  ]);
- assert.equal(rows.length,0);
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].amount,null);
+ assert.match(rows[0].warning,/Multiple monetary/);
 });
 test('validates owner-reviewed rows and retains dates',()=>{
  const out=P.validateReviewedRows([{day:'2026-12-08',description:'Office supplies',amount:'-59.99'}]);
@@ -36,4 +38,30 @@ test('rejects invalid reviewed amounts and empty selections',()=>{
  assert.throws(()=>P.validateReviewedRows([]),/No transactions/);
  assert.throws(()=>P.validateReviewedRows([{day:'2026-12-01',description:'vendor',amount:'NaN'}]),/Review/);
  assert.throws(()=>P.validateReviewedRows([{day:'2026-12-01',description:'vendor',amount:'0'}]),/Invalid amount/);
+});
+
+test('supports yearless month/day bank statement layouts after year verification',()=>{
+ const c=P.extractBankCandidates([
+  {page:1,text:'06/03 Merchant services -45.00 1,504.00'},
+  {page:1,text:'06/04 Stripe transfer 225.00'},
+  {page:2,text:'Jun 05 ACH PAYMENT -75.00'}
+ ],{statementYear:2026});
+ assert.equal(c.length,3);
+ assert.equal(c[0].day,'2026-06-03');
+ assert.equal(c[0].amount,null);
+ assert.match(c[0].warning,/Multiple monetary/);
+ assert.equal(c[1].amount,null);
+ assert.equal(c[2].amount,-75);
+});
+test('yearless dates are never guessed without a verified statement year',()=>{
+ assert.equal(P.extractBankCandidates(['06/03 ACH PAYMENT -75.00']).length,0);
+ assert.equal(P.statementDate('06/03',2026),'2026-06-03');
+ assert.equal(P.statementDate('06/03',null),null);
+});
+test('yearless candidate can be corrected and manually confirmed',()=>{
+ const c=P.extractBankCandidates(['06/03 ACH PAYMENT 75.00'],{statementYear:2026});
+ assert.equal(c.length,1);
+ assert.equal(c[0].amount,null);
+ const clean=P.validateReviewedRows([{day:c[0].day,description:c[0].description,amount:'-75.00'}]);
+ assert.equal(clean[0].amount,-75);
 });
