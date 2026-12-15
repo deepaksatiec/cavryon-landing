@@ -13,31 +13,57 @@ function normalizedDay(v){
  if(day.getUTCFullYear()!==y||day.getUTCMonth()!==m-1||day.getUTCDate()!==d)return null;
  return day.toISOString().slice(0,10);
 }
-function extractBankCandidates(lines){
+
+function statementDate(token, year) {
+ const full=normalizedDay(token);
+ if(full)return full;
+ const simple=String(token||'').trim().match(/^(\d{1,2})[\/.-](\d{1,2})$/);
+ if(simple&&Number.isInteger(Number(year))&&Number(year)>=2000&&Number(year)<=2100)
+  return normalizedDay(String(simple[1]).padStart(2,'0')+'/'+String(simple[2]).padStart(2,'0')+'/'+year);
+ const names={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+ const nameMatch=String(token||'').trim().match(/^([a-z]{3})\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?$/i);
+ if(nameMatch){
+  const m=names[nameMatch[1].toLowerCase()],y=Number(nameMatch[3]||year);
+  if(m&&y>=2000&&y<=2100)return normalizedDay(m+'/'+nameMatch[2]+'/'+y);
+ }
+ return null;
+}
+function extractBankCandidates(lines, options={}) {
  if(!Array.isArray(lines))throw Error('Expected statement text lines');
- const out=[];
- for(const item of lines){
+ const out=[],statementYear=options.statementYear;
+ for(const item of lines) {
   const text=String(typeof item==='string'?item:item.text||'').trim().replace(/\s+/g,' ');
   if(!text||text.length>550)continue;
-  const match=text.match(/^(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s+(.{3,}?)\s+((?:-?\$?\s*[\d,]+\.\d{2}|\([\s$\d,.]+\)))(?:\s+(CR|DR|CREDIT|DEBIT))?$/i);
-  if(!match)continue;
-  const day=normalizedDay(match[1]);if(!day)continue;
-  let description=match[2].trim();
-  // Many statements end rows with transaction amount AND running balance.
-  // A second monetary amount in the description must never become a match.
-  if(/(?:[-+]?\$?\s*[\d,]+\.\d{2}|\([\s$\d,.]+\))/.test(description))continue;
-  if(/^(opening|closing|beginning|ending|available|current|daily|total)\s+(balance|deposits|withdrawals)/i.test(description))continue;
-  let token=match[3].replace(/[$,\s]/g,''),amount=null;
-  const isParenthesized=token.startsWith('(')&&token.endsWith(')');
-  if(isParenthesized)token='-'+token.slice(1,-1);
-  const n=Number(token);
-  if(!Number.isFinite(n)||n===0||Math.abs(n)>1e9)continue;
-  // Bare unsigned values are ambiguous (may also be statement balance).
-  // Only amounts with explicit sign, parentheses, or CR/DR notation are candidates.
-  const marker=(match[4]||'').toUpperCase();
-  const explicit=marker||match[3].includes('-')||isParenthesized||match[3].includes('+');
-  if(explicit)amount=marker?(marker==='CR'||marker==='CREDIT'?Math.abs(n):-Math.abs(n)):n;
-  out.push({day,description,amount,sourceLine:text,page:typeof item==='string'?null:(item.page||null)});
+  const m=text.match(/^(\d{4}-\d{2}-\d{2}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4}|\d{1,2}[\/.-]\d{1,2}|[a-z]{3}\.?\s+\d{1,2}(?:,?\s+\d{4})?)\s+(.+)$/i);
+  if(!m)continue;
+  const day=statementDate(m[1], statementYear);
+  if(!day)continue;
+  const body=m[2].trim();
+  if(/^(opening|closing|beginning|ending|available|current|daily|total|previous|new)\s+(balance|deposits|withdrawals)/i.test(body))continue;
+  if(/^(deposits?|withdrawals?|transfers?)\s+(total|summary)|^page\s+\d+/i.test(body))continue;
+  const rx=/\(?[-+]?\$?\s*\d[\d,]*\.\d{2}\)?(?:\s*(?:CR|DR|CREDIT|DEBIT))?/gi;
+  const amounts=[...body.matchAll(rx)].filter(v=>/\d/.test(v[0]));
+  if(!amounts.length)continue;
+  const first=amounts[0];
+  let description=body.slice(0,first.index).trim();
+  if(description.length<2)description=body.slice(0,120);
+  const single=amounts.length===1;
+  const raw=single?first[0].trim():'';
+  let value=null;
+  if(single){
+    const marker=(raw.match(/\b(CR|CREDIT|DR|DEBIT)\b/i)||[])[1]?.toUpperCase();
+    const cleaned=raw.replace(/\b(CR|CREDIT|DR|DEBIT)\b/ig,'').replace(/[$,\s]/g,'');
+    const isParens=cleaned.startsWith('(')&&cleaned.endsWith(')');
+    const magnitude=Number(isParens?cleaned.slice(1,-1):cleaned);
+    if(Number.isFinite(magnitude)&&magnitude!==0&&Math.abs(magnitude)<=1e9){
+      if(marker)value=(marker==='CR'||marker==='CREDIT'?1:-1)*Math.abs(magnitude);
+      else if(isParens)value=-Math.abs(magnitude);
+      else if(/^[+-]/.test(cleaned))value=magnitude;
+    }
+  }
+  out.push({day,description,amount:value,
+    sourceLine:text,page:typeof item==='string'?null:(item.page||null),
+    warning:amounts.length>1?'Multiple monetary columns detected; choose transaction amount and sign manually.':(value===null?'Confirm transaction amount and debit/credit sign.':'')});
  }
  return out;
 }
@@ -52,5 +78,5 @@ function validateReviewedRows(rows){
   return {date:day.slice(0,7),day,amount,description:description.slice(0,250),source:'reviewed-bank-pdf'};
  });
 }
-return {normalizedDay,extractBankCandidates,validateReviewedRows};
+return {normalizedDay,statementDate,extractBankCandidates,validateReviewedRows};
 });
