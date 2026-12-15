@@ -842,7 +842,26 @@
       .decision-state-btn { font-size: 9px; }
       .lineage-mini { gap: 4px; font-size: 7px; }
     }
-  </style>
+  
+/* Founder refresh: keep the full hero readable at every viewport width. */
+.hero-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,3vw,50px); }
+.hero-grid > div { min-width:0; }
+.hero-grid h1 { max-width:100%; font-size:clamp(36px,4.15vw,62px);line-height:1.10;letter-spacing:-.048em;overflow-wrap:normal; }
+.headline-accent { display:inline;white-space:normal;overflow-wrap:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone; }
+.headline-accent::after { display:none; }
+.hero-grid .hero-copy { max-width:60ch; }
+.hero-visual { min-width:0; }
+@media(max-width:1050px) {
+ .hero-grid { grid-template-columns:minmax(0,1fr); }
+ .hero-grid h1 { max-width:850px;font-size:clamp(38px,5.4vw,62px); }
+ .hero-visual { max-width:700px;width:100%;justify-self:center; }
+}
+@media(max-width:640px) {
+ .hero {padding-top:48px;}
+ .hero-grid h1 {font-size:clamp(35px,8.1vw,50px);line-height:1.13;letter-spacing:-.04em;}
+ .hero-badge {max-width:100%;white-space:normal;line-height:1.4;}
+}
+</style>
 </head>
 <body>
   <nav class="nav" aria-label="Primary navigation">
