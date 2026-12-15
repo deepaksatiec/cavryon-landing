@@ -22,7 +22,12 @@ const { chromium } = require('playwright');
    page.locator('label[for="'+id+'"].upload-trigger').click()
   ]);
   await chooser.setFiles({name:id+'.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
-  await page.waitForFunction((id)=>document.getElementById('status').textContent.includes(id+':'),id);
+  await page.waitForFunction((id)=>{
+   const el=document.getElementById(id+'Result');
+   return el && (el.textContent.includes('rows loaded')||el.textContent.includes('Upload failed'));
+  },id);
+  if((await page.locator('#'+id+'Result').innerText()).includes('Upload failed'))
+   throw new Error('Upload parsing failed for '+id+': '+await page.locator('#'+id+'Result').innerText());
   if(id==='bank'&&!((await page.locator('#movement').innerText()).includes(expected)))throw new Error('Bank upload failed: '+await page.locator('#status').innerText());
   if(id==='shopify'&&!((await page.locator('#sales').innerText()).includes(expected)))throw new Error('Shopify upload failed');
   if(id==='meta'&&!((await page.locator('#adspend').innerText()).includes(expected)))throw new Error('Meta upload failed');
