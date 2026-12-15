@@ -72,8 +72,10 @@ function parseSource(type,text){
  if(!has(spec.amount)&&!(type==='bank'&&has(spec.credit)&&has(spec.debit))){
   throw new Error('Missing amount column for '+type+'.');
  }
- const entries=[];let rejected=0;
+ const entries=[];let rejected=0,skipped=0;
  for(const r of parsed.rows){
+  // Shopify's orders export repeats orders on line-item rows with blank Total.
+  if(type==='shopify'&&pick(r,spec.amount)===null){skipped++;continue;}
   const date=month(pick(r,spec.dates));let value;
   if(type==='bank'){
    const direct=pick(r,spec.amount);
@@ -90,7 +92,7 @@ function parseSource(type,text){
   entries.push({date,day,amount:value,description,payoutId});
  }
  if(parsed.rows.length&&!entries.length)throw new Error('No valid transactions found in '+type+' CSV.');
- return {entries,rejected};
+ return {entries,rejected,skipped};
 }
 // Conservative payout matching, not a proof of full bank reconciliation.
 // A bank row must explicitly mention Shopify, have the exact net amount,
