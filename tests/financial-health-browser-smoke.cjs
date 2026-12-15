@@ -38,6 +38,16 @@ const { chromium } = require('playwright');
   },id);
   if((await page.locator('#'+id+'Result').innerText()).includes('Upload failed'))
    throw new Error('Upload parsing failed for '+id+': '+await page.locator('#'+id+'Result').innerText());
+  if(id==='bank'){
+    if((await page.locator('#sales').innerText())!=='Not uploaded'||(await page.locator('#adspend').innerText())!=='Not uploaded')
+     throw new Error('Sample Shopify/Meta data leaked after real bank import');
+    if((await page.locator('#cash').innerText())!=='Not provided')
+     throw new Error('Default sample cash was not cleared');
+    if((await page.locator('#bars .shopify-value').count())!==0)
+     throw new Error('Sample chart bars remain visible after real import');
+  }
+  if(id==='shopify'&&(await page.locator('#adspend').innerText())!=='Not uploaded')
+   throw new Error('Sample Meta spending leaked into real Shopify data');
   if(id==='bank'&&!((await page.locator('#movement').innerText()).includes(expected)))throw new Error('Bank upload failed: '+await page.locator('#status').innerText());
   if(id==='shopify'&&!((await page.locator('#sales').innerText()).includes(expected)))throw new Error('Shopify upload failed');
   if(id==='meta'&&!((await page.locator('#adspend').innerText()).includes(expected)))throw new Error('Meta upload failed');
