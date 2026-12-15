@@ -9,6 +9,19 @@ function money(s){
  const n=Number(clean);return Number.isFinite(n)?n:null;
 }
 function monthNumber(name){return {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12}[String(name).slice(0,3).toLowerCase()]||null}
+function validateReviewed(entries,document){
+ const summary=document.summary,balances=document.dailyBalances;
+ const dc=entries.filter(x=>x.amount>0).reduce((n,x)=>n+cents(x.amount),0);
+ const wc=entries.filter(x=>x.amount<0).reduce((n,x)=>n+cents(x.amount),0);
+ const expected=['opening','deposits','withdrawals','closing'].every(k=>Number.isFinite(summary[k]));
+ const totals=expected&&entries.length===document.transactions.length&&dc===cents(summary.deposits)&&wc===cents(summary.withdrawals)&&cents(summary.opening)+dc+wc===cents(summary.closing);
+ let n=cents(summary.opening),pos=0,dayMatches=0;
+ for(const balance of balances){
+  while(pos<entries.length&&entries[pos].day<=balance.day){n+=cents(entries[pos].amount);pos++}
+  if(n===cents(balance.balance))dayMatches++;
+ }
+ return {validated:Boolean(totals&&balances.length>0&&dayMatches===balances.length),totalRows:entries.length,deposits:dc/100,withdrawals:wc/100,dailyMatches:dayMatches,dailyCount:balances.length,closing:summary.closing};
+}
 function extract(lines){
  if(!Array.isArray(lines))throw Error('Expected PDF text lines');
  const sorted=lines.map((v,i)=>({page:v.page||1,text:String(v.text||v||''),y:Number.isFinite(v.y)?v.y:null,i})).sort((a,b)=>a.page-b.page||(a.y!==null&&b.y!==null?b.y-a.y:a.i-b.i));
@@ -52,5 +65,5 @@ function extract(lines){
  const validated=Boolean(checks&&dailyOk&&dailyBalances.length>0);
  return {recognized:true,transactions,summary,dailyBalances,actual:{deposits:depositCents/100,withdrawals:withdrawalCents/100,closing:required?(cents(summary.opening)+depositCents+withdrawalCents)/100:null},validated,reason:validated?'Statement totals and daily balances match.':'Rows do not reconcile to statement totals and daily balances. Review the extracted transactions.'};
 }
-return {extract,money};
+return {extract,money,validateReviewed};
 });
