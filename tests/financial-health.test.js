@@ -102,3 +102,11 @@ test('Shopify order continuation lines do not inflate revenue or trigger rejecti
  assert.equal(p.rejected,0);
  assert.equal(F.total({shopify:p.entries},'shopify',['2026-11']),210.25);
 });
+
+test('Shopify refund amounts stay separate from order sales',()=>{
+ const rows=F.parseSource('shopify','Name,Created at,Total,Refunded Amount\n#1,2026-11-03,120.00,20.00\n#1,2026-11-03,,\n#2,2026-11-04,40.00,0.00');
+ assert.equal(rows.entries.length,2);
+ assert.equal(rows.skipped,1);
+ assert.equal(rows.entries[0].refundedAmount,20);
+ assert.equal(F.total({shopify:rows.entries},'shopify',['2026-11']),160);
+});
