@@ -89,7 +89,9 @@ function parseSource(type,text){
   const day=isoDay(pick(r,spec.dates));
   const description=String(pick(r,['description','details','memo','name','merchant','transactiondescription'])||'').slice(0,250);
   const payoutId=String(pick(r,['payoutid','payout_id','id'])||'').slice(0,100);
-  entries.push({date,day,amount:value,description,payoutId});
+  const rawRefund=type==='shopify'?pick(r,['refundedamount','refunded_amount']):null;
+  const refund=rawRefund===null?0:amount(rawRefund);
+  entries.push({date,day,amount:value,description,payoutId,...(type==='shopify'?{refundedAmount:Number.isFinite(refund)?refund:0}:{})});
  }
  if(parsed.rows.length&&!entries.length)throw new Error('No valid transactions found in '+type+' CSV.');
  return {entries,rejected,skipped};
