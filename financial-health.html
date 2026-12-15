@@ -132,12 +132,14 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
 <script src="/financial-health-mercury.js"></script>
 <script>
 const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+const fmtExact=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 const fmtCompact=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1}).format(n);let sources={bank:[],shopify:[],meta:[],payouts:[]},fictional=true,realStarted=false;
 let balanceOrigin='sample',bankVerification=null,pendingMercury=null;
 function firstRealUpload(){
  if(!realStarted){
   sources={bank:[],shopify:[],meta:[],payouts:[]};
-  $('balance').value='';balanceOrigin='missing';bankVerification=null;
+  if(balanceOrigin!=='manual'){$('balance').value='';balanceOrigin='missing'}bankVerification=null;
+  for(const id of ['receipts','payments','commitment','due'])$(id).value='';
   realStarted=true;fictional=false;
   for(const id of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(id,'No file selected',null);
  }
@@ -151,7 +153,7 @@ const number=CavryonFinance.amount;
 const parse=(type,text)=>CavryonFinance.parseSource(type,text);
 const months=()=>CavryonFinance.monthsFor(sources);
 const sum=(type,ms)=>CavryonFinance.total(sources,type,ms);
-function sample(){sources={payouts:[],bank:[2300,-3100,1200,-900,1400,-2500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),shopify:[11000,12600,14900,13400,15800,17500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),meta:[3100,3400,3900,4100,4400,5000].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount}))};fictional=true;realStarted=false;bankVerification=null;balanceOrigin='sample';$('balance').value=28500;render()}
+function sample(){sources={payouts:[],bank:[2300,-3100,1200,-900,1400,-2500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),shopify:[11000,12600,14900,13400,15800,17500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),meta:[3100,3400,3900,4100,4400,5000].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount}))};fictional=true;realStarted=false;bankVerification=null;balanceOrigin='sample';$('balance').value=28500;Object.entries({receipts:2500,payments:2100,commitment:8000,due:5}).forEach(([id,val])=>$(id).value=val);render()}
 function renderReconciliation(){
  if(!sources.payouts.length||!sources.bank.length){$('matched').textContent='—';$('matchedAmount').textContent='—';$('unmatched').textContent='—';$('ambiguous').textContent='—';$('reconDetails').textContent='Upload both Shopify payout and bank CSV exports with full transaction dates. Shopify order totals are not payout amounts.';return;}
  const r=CavryonFinance.reconcilePayouts(sources.payouts,sources.bank);
@@ -163,10 +165,10 @@ function render(){
  const ms=months(),hasShopify=sources.shopify.length>0,hasMeta=sources.meta.length>0,hasBank=sources.bank.length>0;
  const values=ms.map(m=>({m,s:sum('shopify',[m]),a:sum('meta',[m])})),mx=Math.max(1,...values.flatMap(v=>[hasShopify?v.s:0,hasMeta?v.a:0]));
  const entered=number($('balance').value),hasBalance=$('balance').value.trim()!==''&&Number.isFinite(entered);
- $('cash').textContent=hasBalance?fmt(entered):'Not provided';
+ $('cash').textContent=hasBalance?fmtExact(entered):'Not provided';
  $('cashLabel').textContent=balanceOrigin==='statement'&&bankVerification?.validated?'Verified bank balance ('+bankVerification.asOf+')':(fictional?'Cash balance (sample)':'Cash balance (manual / not verified)');
  $('sales').textContent=hasShopify?fmt(sum('shopify',ms)):'Not uploaded';
- $('movement').textContent=hasBank?fmt(sum('bank',ms)):'Not uploaded';
+ $('movement').textContent=hasBank?fmtExact(sum('bank',ms)):'Not uploaded';
  $('movementLabel').textContent=hasBank?'Bank net movement ('+bankPeriod()+')':'Bank movement (not uploaded)';
  $('adspend').textContent=hasMeta?fmt(sum('meta',ms)):'Not uploaded';
  $('status').textContent=(fictional?'FICTIONAL SAMPLE — no actual business data. ':'UPLOADED SOURCES ONLY — no sample figures. ')+Object.entries(sources).map(([k,v])=>k+': '+(v.length?v.length+' rows':'not uploaded')).join(' · ');
@@ -175,7 +177,7 @@ function render(){
    (hasMeta?'<div class="bar-group"><span class="bar-value ads-value" title="Meta ad spend: '+fmt(x.a)+'">'+fmtCompact(x.a)+'</span><div class="a" role="img" aria-label="Meta ad spend '+fmt(x.a)+'" title="Meta ad spend: '+fmt(x.a)+'" style="height:'+Math.max(2,120*Math.max(0,x.a)/mx)+'px"></div></div>':'')+
    '<span class="chart-month">'+x.m+'</span></div>').join(''):'<p class="muted">Upload Shopify or Meta CSV to see monthly data. No sample data is used.</p>';
  $('limitations').textContent=(fictional?'All displayed values are fictional sample data. ':'Data shown only for imported files. ')+(hasShopify?'Shopify amounts are order totals; refunds, payout timing and fees are not deducted. ':'Shopify data is missing. ')+(hasMeta?'':'Meta Ads source missing; no Meta spending figure is inferred from bank charges. ')+(hasBank?'Bank covers only '+bankPeriod()+'. ':'Bank source missing. ')+'Transfers are not automatically revenue; no profit or ROAS is calculated.';
- $('bankValidation').textContent=!hasBank?'Bank source not uploaded.':(bankVerification?.validated?'✓ MERCURY VERIFIED: '+bankVerification.totalRows+' transactions, deposits '+fmt(bankVerification.deposits)+', withdrawals '+fmt(bankVerification.withdrawals)+', '+bankVerification.dailyMatches+' of '+bankVerification.dailyCount+' daily balances matched.':('BANK DATA NOT RECONCILED — imported '+sources.bank.length+' transactions'+(bankVerification?' (statement total mismatch).':' (no statement reference).')));
+ $('bankValidation').textContent=!hasBank?'Bank source not uploaded.':(bankVerification?.validated?'✓ MERCURY VERIFIED: '+bankVerification.totalRows+' transactions, deposits '+fmtExact(bankVerification.deposits)+', withdrawals '+fmtExact(bankVerification.withdrawals)+', '+bankVerification.dailyMatches+' of '+bankVerification.dailyCount+' daily balances matched.':('BANK DATA NOT RECONCILED — imported '+sources.bank.length+' transactions'+(bankVerification?' (statement total mismatch).':' (no statement reference).')));
  renderReconciliation();plan();
 }
 function plan(){
@@ -317,13 +319,13 @@ $('confirmPdf').addEventListener('click',()=>{
   if(verified?.validated){
    $('balance').value=String(verified.closing);balanceOrigin='statement';
   }
-  resetPdfReview();render();
+  resetPdfReview();render();uploadFeedback('bankPdf',verified?.validated?'✓ Bank PDF verified: '+clean.length+' transactions':'Bank PDF uploaded but NOT reconciled',verified?.validated===true);
   $('status').textContent='Imported '+clean.length+' bank transactions. '+(verified?.validated?'Statement totals and daily balances VERIFIED.':'Bank statement NOT VERIFIED. Review source totals before relying on the figures.');
  }catch(error){$('pdfStatus').textContent=error.message}
 });
 $('cancelPdf').addEventListener('click',()=>{resetPdfReview();$('status').textContent='PDF import canceled; no PDF transactions were imported.'});
 for(const x of ['bank','shopify','meta','payouts'])$(x).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6){$('status').textContent='Maximum file size is 5MB';uploadFeedback(x,'File exceeds 5 MB limit.',false);return}uploadFeedback(x,'Reading '+f.name+'…',null);try{const p=parse(x,await f.text());firstRealUpload();sources[x]=p.entries;if(x==='bank')bankVerification=null;render();$('status').textContent+=' · '+x+' rejected '+p.rejected+' rows. Verify sign and columns.';uploadFeedback(x,'✓ '+f.name+' — '+p.entries.length+' rows loaded'+(p.rejected?' ('+p.rejected+' rejected)':''),true)}catch(err){$('status').textContent='CSV error: '+err.message;uploadFeedback(x,'Upload failed: '+err.message,false)}e.target.value=''});
 for(const x of ['balance','receipts','payments','commitment','due'])$(x).addEventListener('input',()=>{if(x==='balance'){balanceOrigin='manual';render()}else plan()});
-$('sample').onclick=()=>{resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sample()};$('reset').onclick=()=>{resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sources={bank:[],shopify:[],meta:[],payouts:[]};fictional=false;realStarted=false;bankVerification=null;balanceOrigin='missing';$('balance').value='';render()};
+$('sample').onclick=()=>{resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sample()};$('reset').onclick=()=>{resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sources={bank:[],shopify:[],meta:[],payouts:[]};fictional=false;realStarted=false;bankVerification=null;balanceOrigin='missing';$('balance').value='';for(const id of ['receipts','payments','commitment','due'])$(id).value='';render()};
 $('export').onclick=()=>{const rows=['month,shopify_order_sales,meta_spend,bank_net_movement',...months().map(m=>[m,sources.shopify.length?sum('shopify',[m]):'',sources.meta.length?sum('meta',[m]):'',sources.bank.length?sum('bank',[m]):''].join(','))];const u=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='cavryon-summary.csv';a.click();URL.revokeObjectURL(u)};sample();
 </script></body></html>
