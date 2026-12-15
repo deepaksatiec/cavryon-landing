@@ -56,7 +56,53 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;b
 @media(max-width:550px){main{padding:0 15px 40px}.nav-inner{padding:0 15px}.nav-tag{display:none}.hero{gap:25px}.hero p{font-size:15px}.panel{padding:18px;border-radius:18px}.panel::after{left:18px;right:18px}.grid,.grid.two{grid-template-columns:1fr}.metric{padding:19px}.bars{gap:8px}.hero-vnum{font-size:35px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.b,.a{transition:none}}
 
-</style></head><body><header class="sitebar"><div class="nav-inner"><a class="logo" href="/"><span class="logo-mark">C</span>Cavryon<span style="color:#7088b1;font-weight:500;font-size:12px;letter-spacing:0;margin-left:4px">/ Studio</span></a><nav class="navlinks" aria-label="Demo sections"><a href="#sources">Data sources</a><a href="#overview">Overview</a><a href="#reconcile">Reconciliation</a><a href="#planning">Cash planner</a></nav><span class="nav-tag"><span class="status-dot"></span> Private browser demo</span></div></header><main>
+
+/* Light premium treatment: visually consistent with Cavryon's main website. */
+:root{color:#101b31;background:#f7f9ff;--muted:#63738c;--border:rgba(55,85,140,.14);--card:#fff;--cyan:#2778de;--violet:#7464d8;--mint:#18a886}
+body{background:radial-gradient(ellipse at 85% 0%,rgba(123,153,248,.17),transparent 47%),radial-gradient(ellipse at 3% 20%,rgba(80,210,181,.10),transparent 38%),#f7f9ff;color:#14223b}
+body::before{opacity:.18;background-image:linear-gradient(rgba(77,116,187,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(77,116,187,.09) 1px,transparent 1px)}
+a{color:#245dd0}
+.sitebar{background:rgba(255,255,255,.88);border-color:rgba(48,80,144,.12);box-shadow:0 3px 24px rgba(31,64,125,.04)}
+.logo{color:#172747!important}.logo-mark{color:white;background:linear-gradient(135deg,#2465da,#44bea9);box-shadow:0 7px 20px rgba(47,101,195,.16)}
+.navlinks a{color:#526481}.navlinks a:hover{color:#1b5ad6}
+.nav-tag{background:#effaf7;border-color:#cfebe3;color:#247e70}.status-dot{background:#2fbf94;box-shadow:0 0 0 4px rgba(47,191,148,.1)}
+.eyebrow,.section-kicker{color:#2965cb}
+h1,h2,h3{color:#12213d}
+h1 .gradient{background:linear-gradient(96deg,#2868e3,#5b67d7 70%,#19a98d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#53637c}
+.btn{background:white;color:#1c3765;border-color:#d7e1f1;box-shadow:0 2px 8px rgba(52,84,130,.03)}
+.btn:hover{border-color:#8facdf;box-shadow:0 10px 25px rgba(52,84,130,.10)}
+.btn-primary{background:linear-gradient(110deg,#255ee0,#387bea);color:white;box-shadow:0 10px 27px rgba(47,103,205,.21)}
+.btn-ghost{background:#fff;color:#2855a2;border-color:#d8e1ee}
+.hero-visual{background:linear-gradient(145deg,#fff,#eef4ff);border-color:#d7e2f3;box-shadow:0 26px 60px rgba(48,78,125,.13)}
+.hero-visual::after{background:#a7c6fa;opacity:.22}
+.hero-vtop span{color:#637899}.hero-pill{color:#178c72;background:#e8faf3;border-color:#c8eada}
+.hero-vnum{color:#1a2e51}.hero-vcaption{color:#68809f}
+.hero-vbottom span{background:#f0f5fd;border:1px solid #dbe6f5;color:#4f6688}
+.notice{color:#86632b;background:#fff9ec;border-color:#f2dfb7}
+.panel{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(248,251,255,.98));border-color:#e2e9f5;box-shadow:0 14px 42px rgba(34,67,116,.065)}
+.panel::after{background:linear-gradient(90deg,transparent,#cadcf7,transparent)}
+.panel h2{color:#182a48}
+.muted,small{color:#677b99}
+.metric{background:linear-gradient(150deg,#ffffff,#f5f8fe);border-color:#e1e9f5}
+.metric::before{background:linear-gradient(90deg,#369ac6,transparent)}
+.metric:nth-child(2)::before{background:linear-gradient(90deg,#8879e5,transparent)}
+.metric:nth-child(3)::before{background:linear-gradient(90deg,#e3a856,transparent)}
+.metric:nth-child(4)::before{background:linear-gradient(90deg,#6b9bdf,transparent)}
+.metric small{color:#5d708e}.metric strong{color:#172946}
+.input-card{background:#f8faff;border-color:#e1eaf7}.input-card:hover{border-color:#aac6ec}
+input{background:white;color:#172946;border-color:#cad8e9}
+input::file-selector-button{background:#eaf1fd;color:#2d5eb0}
+label{color:#405577}
+.source-status{background:#f3f7fc;border-color:#dfebf7;color:#4f6381}
+.chart-card{background:#fafcff;border-color:#e0e9f5}
+.chart-legend{color:#617792}.bars{border-color:#dbe5f2}.m{color:#657b99}
+.warn{background:#fff9ee;color:#81622d;border-color:#f1d9aa;border-left-color:#e0a34b}
+#reconDetails,#brief{background:#f8faff;color:#4b6081;border-color:#e1eaf5}
+.table-wrap{border-color:#e0e9f5}
+th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{background:#f1f6ff}td:last-child{color:#18866f}
+.page-footer{border-color:#dce6f3;color:#7084a1}
+</style></head><body><header class="sitebar"><div class="nav-inner"><a class="logo" href="/"><span class="logo-mark">C</span>Cavryon<span style="color:#7088b1;font-weight:500;font-size:12px;letter-spacing:0;margin-left:4px">/ Studio</span></a><nav class="navlinks" aria-label="Demo sections"><a href="#sources">Data sources</a><a href="#overview">Overview</a><a href="#reconcile">Reconciliation</a><a href="#planning">Cash planner</a></nav><span class="nav-tag"><span class="status-dot"></span> Browser-only preview</span></div></header><main>
 <section class="hero"><div><div class="eyebrow"><span class="status-dot"></span> FINANCIAL CLARITY, REIMAGINED</div><h1>Every dollar has a story.<br><span class="gradient">See the whole picture.</span></h1><p>Your sales, cash movement, ad spend, and future commitments—all in a financial cockpit built for founders. Less spreadsheet detective work. More confident next moves.</p><div class="hero-cta"><a class="btn btn-primary" href="#sources">Explore your financial health <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#overview">View sample dashboard <span aria-hidden="true">↓</span></a></div></div><div class="hero-visual" aria-label="Illustrative dashboard design concept"><div class="hero-vtop"><span>✦ YOUR FINANCIAL PULSE</span><span class="hero-pill">● Demo view</span></div><div class="hero-vnum">$28,500</div><div class="hero-vcaption">Illustrative cash balance · manually entered</div><svg class="hero-spark" viewBox="0 0 340 84" preserveAspectRatio="none" role="img" aria-label="Decorative sample cash trend"><defs><linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#74dacd" stop-opacity=".35"/><stop offset="1" stop-color="#74dacd" stop-opacity="0"/></linearGradient></defs><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18 L340 84 L0 84Z" fill="url(#sparkFill)"/><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18" fill="none" stroke="#78e4d6" stroke-width="3" stroke-linecap="round"/></svg><div class="hero-vbottom"><span>↗ Sales visibility</span><span>◎ Cash scenarios</span><span>⌁ Payout checks</span></div></div></section><p class="warn">Experimental demo only. Processed in your browser; this page does not submit financial CSV contents to Cavryon. Sample figures are fictional. Not accounting advice, audited financial statements, or a reliable profit calculation.</p>
 <section class="panel" id="sources"><div class="section-kicker">01 / CONNECT YOUR NUMBERS</div><h2>From scattered files to one financial view</h2><p class="muted">Start instantly with our fictional sample, or bring your own exports. No integrations or account required.</p><div class="upload-controls"><button id="sample" class="btn btn-primary">✦ Load sample business</button><button id="reset" class="btn">↺ Clear files</button><button id="export" class="btn">↓ Export CSV summary</button></div><div class="grid two"><div class="input-card"><label for="bank">Bank CSV (date, amount; positive=inflow, negative=outflow)</label><input type="file" accept=".csv" id="bank"></div><div class="input-card"><label for="shopify">Shopify orders CSV (created_at, total_price)</label><input type="file" accept=".csv" id="shopify"></div><div class="input-card"><label for="meta">Meta ads CSV (date_start, spend)</label><input type="file" accept=".csv" id="meta"></div><div class="input-card"><label for="payouts">Shopify payout CSV (date, net amount)</label><input type="file" accept=".csv" id="payouts"></div><div class="input-card"><label for="balance">Current cash balance, manually verified ($)</label><input type="number" step=".01" id="balance" value="28500"></div></div><p class="source-status" id="status" aria-live="polite">Fictional example loaded.</p></section>
 <section class="panel" id="overview"><div class="section-kicker">02 / BUSINESS AT A GLANCE</div><h2>Your financial command center</h2><p class="muted">Six-month view of independently reported cash movement, orders and advertising. Every number has a source.</p><div class="grid"><div class="metric"><small>Cash balance (entered)</small><strong id="cash">$0</strong></div><div class="metric"><small>Shopify order sales</small><strong id="sales">—</strong></div><div class="metric"><small>Bank net movement</small><strong id="movement">—</strong></div><div class="metric"><small>Meta ad spend</small><strong id="adspend">—</strong></div></div><div class="chart-card"><h2>Sales momentum vs. marketing spend</h2><div class="chart-legend"><span><i class="legend-dot"></i>Shopify orders</span><span><i class="legend-dot gold"></i>Meta ad spend</span></div><div class="bars" id="bars"></div><p class="muted" style="font-size:12px">Different accounting bases; do not subtract these values to infer profit.</p></div><div class="warn" id="limitations"></div></section>
