@@ -4,6 +4,7 @@ on:
     paths:
       - 'financial-health.html'
       - 'financial-health-core.js'
+      - 'financial-health-pdf.js'
       - 'tests/**'
       - 'package.json'
       - '.github/workflows/financial-health-checks.yml'
