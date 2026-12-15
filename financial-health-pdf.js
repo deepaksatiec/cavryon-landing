@@ -61,7 +61,16 @@ function extractBankCandidates(lines, options={}) {
       else if(/^[+-]/.test(cleaned))value=magnitude;
     }
   }
-  out.push({day,description,amount:value,
+  const candidateAmounts=amounts.slice(0,5).map(hit=>{
+    const token=hit[0].trim(),marker=(token.match(/\b(CR|CREDIT|DR|DEBIT)\b/i)||[])[1]?.toUpperCase();
+    const clean=token.replace(/\b(CR|CREDIT|DR|DEBIT)\b/ig,'').replace(/[$,\s]/g,'');
+    const negative=clean.startsWith('(')&&clean.endsWith(')');
+    const magnitude=Math.abs(Number(negative?clean.slice(1,-1):clean));
+    if(!Number.isFinite(magnitude)||magnitude===0||magnitude>1e9)return null;
+    return {label:token,magnitude:Number(magnitude.toFixed(2)),
+      sign:marker?(marker==='CR'||marker==='CREDIT'?'in':'out'):(negative||clean.startsWith('-')?'out':clean.startsWith('+')?'in':null)};
+  }).filter(Boolean);
+  out.push({day,description,amount:value,candidateAmounts,
     sourceLine:text,page:typeof item==='string'?null:(item.page||null),
     warning:amounts.length>1?'Multiple monetary columns detected; choose transaction amount and sign manually.':(value===null?'Confirm transaction amount and debit/credit sign.':'')});
  }
