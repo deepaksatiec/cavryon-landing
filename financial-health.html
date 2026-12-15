@@ -113,7 +113,7 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
 .upload-feedback.ok{color:#128269}.upload-feedback.error{color:#ad4c35}
 </style></head><body><header class="sitebar"><div class="nav-inner"><a class="logo" href="/"><span class="logo-mark">C</span>Cavryon<span style="color:#7088b1;font-weight:500;font-size:12px;letter-spacing:0;margin-left:4px">/ Studio</span></a><nav class="navlinks" aria-label="Demo sections"><a href="#sources">Data sources</a><a href="#overview">Overview</a><a href="#reconcile">Reconciliation</a><a href="#planning">Cash planner</a></nav><span class="nav-tag"><span class="status-dot"></span> Browser-only preview</span></div></header><main>
 <section class="hero"><div><div class="eyebrow"><span class="status-dot"></span> FINANCIAL CLARITY, REIMAGINED</div><h1>Every dollar has a story.<br><span class="gradient">See the whole picture.</span></h1><p>Your sales, cash movement, ad spend, and future commitments—all in a financial cockpit built for founders. Less spreadsheet detective work. More confident next moves.</p><div class="hero-cta"><a class="btn btn-primary" href="#sources">Explore your financial health <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#overview">View sample dashboard <span aria-hidden="true">↓</span></a></div></div><div class="hero-visual" aria-label="Illustrative dashboard design concept"><div class="hero-vtop"><span>✦ YOUR FINANCIAL PULSE</span><span class="hero-pill">● Demo view</span></div><div class="hero-vnum">$28,500</div><div class="hero-vcaption">Illustrative cash balance · manually entered</div><svg class="hero-spark" viewBox="0 0 340 84" preserveAspectRatio="none" role="img" aria-label="Decorative sample cash trend"><defs><linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#74dacd" stop-opacity=".35"/><stop offset="1" stop-color="#74dacd" stop-opacity="0"/></linearGradient></defs><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18 L340 84 L0 84Z" fill="url(#sparkFill)"/><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18" fill="none" stroke="#78e4d6" stroke-width="3" stroke-linecap="round"/></svg><div class="hero-vbottom"><span>↗ Sales visibility</span><span>◎ Cash scenarios</span><span>⌁ Payout checks</span></div></div></section><p class="warn">Experimental demo only. Processed in your browser; this page does not submit uploaded financial files to Cavryon. Sample figures are fictional. Not accounting advice, audited financial statements, or a reliable profit calculation.</p>
-<section class="panel" id="sources"><div class="section-kicker">01 / CONNECT YOUR NUMBERS</div><h2>From scattered files to one financial view</h2><p class="muted">Start instantly with our fictional sample, or bring your own exports. No integrations or account required.</p><div class="upload-controls"><button id="sample" class="btn btn-primary">✦ Load sample business</button><button id="reset" class="btn">↺ Clear files</button><button id="export" class="btn">↓ Export CSV summary</button></div><div class="grid two"><div class="input-card"><label for="bank">Bank CSV (date, amount; positive=inflow, negative=outflow)</label><div class="file-upload-control"><input type="file" accept=".csv" id="bank" aria-describedby="bankResult"><label for="bank" class="upload-trigger">↑ Choose bank CSV</label></div><p class="upload-feedback" id="bankResult" role="status">No file selected</p><div style="margin-top:15px;border-top:1px solid #dfebf7;padding-top:14px"><label for="bankPdf">Or upload a text-based bank statement PDF</label><div class="file-upload-control"><input type="file" accept=".pdf,application/pdf" id="bankPdf" aria-describedby="bankPdfResult"><label for="bankPdf" class="upload-trigger">↑ Choose bank PDF</label></div><p class="upload-feedback" id="bankPdfResult" role="status">No file selected</p><label for="pdfYear" style="display:block;margin-top:14px">Statement year (required when dates omit a year)</label><input id="pdfYear" type="number" min="2000" max="2100" placeholder="e.g. 2026" style="max-width:165px"><p class="muted" style="font-size:11px">Verify the statement year before importing month/day-only transactions.</p><p class="muted" style="font-size:11px;margin:8px 0 0">PDF transactions require your review before importing. Scanned/image-only PDFs are not yet supported.</p></div></div><div class="input-card"><label for="shopify">Shopify orders CSV (created_at, total_price)</label><div class="file-upload-control"><input type="file" accept=".csv" id="shopify" aria-describedby="shopifyResult"><label for="shopify" class="upload-trigger">↑ Choose Shopify CSV</label></div><p class="upload-feedback" id="shopifyResult" role="status">No file selected</p></div><div class="input-card"><label for="meta">Meta ads CSV (date_start, spend)</label><div class="file-upload-control"><input type="file" accept=".csv" id="meta" aria-describedby="metaResult"><label for="meta" class="upload-trigger">↑ Choose Meta CSV</label></div><p class="upload-feedback" id="metaResult" role="status">No file selected</p></div><div class="input-card"><label for="payouts">Shopify payout CSV (date, net amount)</label><div class="file-upload-control"><input type="file" accept=".csv" id="payouts" aria-describedby="payoutsResult"><label for="payouts" class="upload-trigger">↑ Choose payout CSV</label></div><p class="upload-feedback" id="payoutsResult" role="status">No file selected</p></div><div class="input-card"><label for="balance">Current cash balance, manually verified ($)</label><input type="number" step=".01" id="balance" value="28500"></div></div><p class="source-status" id="status" aria-live="polite">Fictional example loaded.</p><div id="pdfReview" class="chart-card" hidden><div class="section-kicker">PDF / REVIEW REQUIRED</div><h2>Review extracted bank transactions</h2><p class="muted">Check dates, signs, amounts, and descriptions against your original statement. Ambiguous amounts are left blank. No transaction enters Cavryon until you confirm it.</p><p class="source-status" id="pdfStatus" aria-live="polite"></p><details id="pdfTextPreview"><summary style="cursor:pointer;font-weight:700;color:#275aac;margin:14px 0">View locally extracted PDF text (for troubleshooting)</summary><pre id="pdfTextLines" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:11px;padding:12px;background:#f0f5fe;border-radius:8px"></pre></details><button class="btn" type="button" id="addPdfRow" style="margin-top:10px">+ Add a transaction manually</button><div class="table-wrap"><table><thead><tr><th>Include</th><th>Date</th><th>Description</th><th>Signed amount ($)</th><th>Page</th></tr></thead><tbody id="pdfRows"></tbody></table></div><div class="upload-controls"><button class="btn btn-primary" type="button" id="confirmPdf">Confirm and import selected rows</button><button class="btn" type="button" id="cancelPdf">Cancel PDF import</button></div></div></section>
+<section class="panel" id="sources"><div class="section-kicker">01 / CONNECT YOUR NUMBERS</div><h2>From scattered files to one financial view</h2><p class="muted">Start instantly with our fictional sample, or bring your own exports. No integrations or account required.</p><div class="upload-controls"><button id="sample" class="btn btn-primary">✦ Load sample business</button><button id="reset" class="btn">↺ Clear files</button><button id="export" class="btn">↓ Export CSV summary</button></div><div class="grid two"><div class="input-card"><label for="bank">Bank CSV (date, amount; positive=inflow, negative=outflow)</label><div class="file-upload-control"><input type="file" accept=".csv" id="bank" aria-describedby="bankResult"><label for="bank" class="upload-trigger">↑ Choose bank CSV</label></div><p class="upload-feedback" id="bankResult" role="status">No file selected</p><div style="margin-top:15px;border-top:1px solid #dfebf7;padding-top:14px"><label for="bankPdf">Or upload a text-based bank statement PDF</label><div class="file-upload-control"><input type="file" accept=".pdf,application/pdf" id="bankPdf" aria-describedby="bankPdfResult"><label for="bankPdf" class="upload-trigger">↑ Choose bank PDF</label></div><p class="upload-feedback" id="bankPdfResult" role="status">No file selected</p><label for="pdfYear" style="display:block;margin-top:14px">Statement year (required when dates omit a year)</label><input id="pdfYear" type="number" min="2000" max="2100" placeholder="e.g. 2026" style="max-width:165px"><p class="muted" style="font-size:11px">Verify the statement year before importing month/day-only transactions.</p><p class="muted" style="font-size:11px;margin:8px 0 0">If the amount is blank, use the amount selector to choose the transaction value and direction. Verify against your statement. Scanned/image-only PDFs are not yet supported.</p></div></div><div class="input-card"><label for="shopify">Shopify orders CSV (created_at, total_price)</label><div class="file-upload-control"><input type="file" accept=".csv" id="shopify" aria-describedby="shopifyResult"><label for="shopify" class="upload-trigger">↑ Choose Shopify CSV</label></div><p class="upload-feedback" id="shopifyResult" role="status">No file selected</p></div><div class="input-card"><label for="meta">Meta ads CSV (date_start, spend)</label><div class="file-upload-control"><input type="file" accept=".csv" id="meta" aria-describedby="metaResult"><label for="meta" class="upload-trigger">↑ Choose Meta CSV</label></div><p class="upload-feedback" id="metaResult" role="status">No file selected</p></div><div class="input-card"><label for="payouts">Shopify payout CSV (date, net amount)</label><div class="file-upload-control"><input type="file" accept=".csv" id="payouts" aria-describedby="payoutsResult"><label for="payouts" class="upload-trigger">↑ Choose payout CSV</label></div><p class="upload-feedback" id="payoutsResult" role="status">No file selected</p></div><div class="input-card"><label for="balance">Current cash balance, manually verified ($)</label><input type="number" step=".01" id="balance" value="28500"></div></div><p class="source-status" id="status" aria-live="polite">Fictional example loaded.</p><div id="pdfReview" class="chart-card" hidden><div class="section-kicker">PDF / REVIEW REQUIRED</div><h2>Review extracted bank transactions</h2><p class="muted">Check dates, signs, amounts, and descriptions against your original statement. Ambiguous amounts are left blank. No transaction enters Cavryon until you confirm it.</p><p class="source-status" id="pdfStatus" aria-live="polite"></p><details id="pdfTextPreview"><summary style="cursor:pointer;font-weight:700;color:#275aac;margin:14px 0">View locally extracted PDF text (for troubleshooting)</summary><pre id="pdfTextLines" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:11px;padding:12px;background:#f0f5fe;border-radius:8px"></pre></details><button class="btn" type="button" id="addPdfRow" style="margin-top:10px">+ Add a transaction manually</button><div class="table-wrap"><table><thead><tr><th>Include</th><th>Date</th><th>Description</th><th>Signed amount ($)</th><th>Page</th></tr></thead><tbody id="pdfRows"></tbody></table></div><div class="upload-controls"><button class="btn btn-primary" type="button" id="confirmPdf">Confirm and import selected rows</button><button class="btn" type="button" id="cancelPdf">Cancel PDF import</button></div></div></section>
 <section class="panel" id="overview"><div class="section-kicker">02 / BUSINESS AT A GLANCE</div><h2>Your financial command center</h2><p class="muted">Six-month view of independently reported cash movement, orders and advertising. Every number has a source.</p><div class="grid"><div class="metric"><small>Cash balance (entered)</small><strong id="cash">$0</strong></div><div class="metric"><small>Shopify order sales</small><strong id="sales">—</strong></div><div class="metric"><small>Bank net movement</small><strong id="movement">—</strong></div><div class="metric"><small>Meta ad spend</small><strong id="adspend">—</strong></div></div><div class="chart-card"><h2>Sales momentum vs. marketing spend</h2><div class="chart-legend"><span><i class="legend-dot"></i>Shopify orders</span><span><i class="legend-dot gold"></i>Meta ad spend</span></div><div class="bars" id="bars"></div><p class="muted" style="font-size:12px">Different accounting bases; do not subtract these values to infer profit.</p></div><div class="warn" id="limitations"></div></section>
 <section class="panel" id="reconcile"><div class="section-kicker">03 / FOLLOW THE MONEY</div><h2>Did your Shopify payouts reach the bank?</h2><p class="muted">This optional check compares Shopify payout export rows with bank deposits. It only matches a positive bank deposit if its description contains “Shopify,” its amount equals the payout amount to the cent, its date is within seven days, and the match is one-to-one. Uncertain matches remain unresolved. This is not a complete bank reconciliation.</p><div class="grid"><div class="metric"><small>Matched payouts</small><strong id="matched">—</strong></div><div class="metric"><small>Matched payout amount</small><strong id="matchedAmount">—</strong></div><div class="metric"><small>Unmatched payouts</small><strong id="unmatched">—</strong></div><div class="metric"><small>Ambiguous matches</small><strong id="ambiguous">—</strong></div></div><div id="reconDetails" class="muted" style="margin-top:12px"></div></section>
 <section class="panel" id="planning"><div class="section-kicker">04 / LOOK AHEAD</div><h2>See your next 13 weeks before they happen</h2><p class="muted">Simplified fixed weekly estimates; commitments are paid in their selected week. Verify actual amounts and payment timing.</p><div class="grid"><div><label for="receipts">Expected weekly receipts ($)</label><input type="number" id="receipts" value="2500" min="0"></div><div><label for="payments">Expected weekly payments ($)</label><input type="number" id="payments" value="2100" min="0"></div><div><label for="commitment">One-time commitment ($)</label><input type="number" id="commitment" value="8000" min="0"></div><div><label for="due">Commitment due week (1–13)</label><input type="number" id="due" value="5" min="1" max="13"></div></div><div class="grid two" style="margin-top:16px"><div class="metric"><small>Projected closing cash</small><strong id="closing"></strong></div><div class="metric"><small>Lowest projected cash</small><strong id="low"></strong></div></div><div class="table-wrap"><table><thead><tr><th>Week</th><th>Receipts</th><th>Payments</th><th>Closing cash</th></tr></thead><tbody id="forecast"></tbody></table></div></section>
@@ -159,9 +159,198 @@ function pdfRowView(rows,rawLines=[]){
   const tick=document.createElement('input');tick.type='checkbox';tick.checked=true;tick.setAttribute('aria-label','Include transaction '+(i+1));
   const date=document.createElement('input');date.type='date';date.value=r.day;
   const desc=document.createElement('input');desc.type='text';desc.value=r.description;desc.maxLength=250;
-  const amt=document.createElement('input');amt.type='number';amt.step='0.01';amt.placeholder='Review sign (+/-)';if(r.amount!==null)amt.value=r.amount;
+  const amt=document.createElement('input');amt.type='number';amt.step='0.01';amt.placeholder='Confirm signed amount';if(r.amount!==null)amt.value=r.amount;
   for(const el of [tick,date,desc,amt])el.style.minWidth='105px';
-  for(const el of [tick,date,desc,amt]){const td=document.createElement('td');td.appendChild(el);tr.appendChild(td)}
+  for(const el of [tick,date,desc]){const td=document.createElement('td');td.appendChild(el);tr.appendChild(td)}
+  const amountCell=document.createElement('td');amountCell.appendChild(amt);
+  if(Array.isArray(r.candidateAmounts)&&r.candidateAmounts.length){
+    const chooser=document.createElement('select');
+    chooser.setAttribute('aria-label','Select amount and transaction direction for row '+(i+1));
+    chooser.style.cssText='display:block;margin-top:8px;width:100%;max-width:300px;padding:9px;border:1px solid #bfd2e8;border-radius:8px;background:#fff;color:#25416a';
+    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Select an amount from this PDF row';chooser.appendChild(placeholder);
+    for(const candidate of r.candidateAmounts){
+      for(const sign of (candidate.sign?[candidate.sign]:['out','in'])){
+        const option=document.createElement('option');
+        const signed=sign==='out'?-candidate.magnitude:candidate.magnitude;
+        option.value=String(signed);
+        option.textContent=(sign==='out'?'Money out −
+ });
+ $('pdfReview').hidden=false;
+ $('pdfStatus').textContent=rows.length+' candidate transaction lines found. Review all entries and signs against the PDF. If something is missing, add a row manually. The preview does not establish statement completeness.';
+ $('pdfReview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('addPdfRow').addEventListener('click',()=>{
+ if($('pdfRows').children.length>=500){$('pdfStatus').textContent='Maximum 500 rows in this pilot.';return}
+ const tr=document.createElement('tr');
+ const tick=document.createElement('input');tick.type='checkbox';tick.checked=true;
+ const date=document.createElement('input');date.type='date';
+ const desc=document.createElement('input');desc.type='text';desc.placeholder='Transaction description';
+ const amt=document.createElement('input');amt.type='number';amt.step='0.01';amt.placeholder='Signed amount';
+ for(const input of [tick,date,desc,amt]){const td=document.createElement('td');td.appendChild(input);tr.appendChild(td)}
+ const pg=document.createElement('td');pg.textContent='Manual';tr.appendChild(pg);
+ $('pdfRows').appendChild(tr);
+ $('pdfStatus').textContent='Manual row added. Enter the date, description and signed amount after checking the original PDF.';
+});
+function loadPdfJs(){
+ return new Promise((resolve,reject)=>{
+  if(window.pdfjsLib){resolve(window.pdfjsLib);return}
+  const script=document.createElement('script');
+  script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  script.crossOrigin='anonymous';
+  script.onload=()=>window.pdfjsLib?resolve(window.pdfjsLib):reject(Error('PDF reader unavailable.'));
+  script.onerror=()=>reject(Error('Unable to load the PDF reader library. Check your network connection.'));
+  document.head.appendChild(script);
+ });
+}
+async function pdfLines(file){
+ const lib=await loadPdfJs();
+ lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+ if(doc.numPages>20)throw Error('PDF exceeds the 20-page limit for this pilot.');
+ const lines=[];
+ for(let p=1;p<=doc.numPages;p++){
+  const page=await doc.getPage(p),content=await page.getTextContent();
+  const groups=new Map();
+  for(const item of content.items){
+   const str=String(item.str||'').trim();
+   if(!str)continue;
+   const y=Math.round(item.transform?.[5]||0);
+   const list=groups.get(y)||[];list.push({x:item.transform?.[4]||0,str});groups.set(y,list);
+  }
+  for(const parts of groups.values())lines.push({page:p,text:parts.sort((a,b)=>a.x-b.x).map(v=>v.str).join(' ')});
+ }
+ return lines;
+}
+$('bankPdf').addEventListener('change',async event=>{
+ const file=event.target.files[0];event.target.value='';if(!file)return;
+ resetPdfReview();
+ const filenameYear=file.name.match(/(?:19|20)\d{2}(?=[-_\.])/);
+ if(!$('pdfYear').value&&filenameYear)$('pdfYear').value=filenameYear[0];
+ if(file.size>8*1024*1024){$('status').textContent='PDF exceeds 8 MB limit.';uploadFeedback('bankPdf','PDF exceeds 8 MB limit.',false);return}
+ if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){$('status').textContent='Select a PDF file.';return}
+ $('status').textContent='Extracting PDF text in your browser...';uploadFeedback('bankPdf','Reading '+file.name+'…',null);
+ try{
+  const lines=await pdfLines(file),year=Number($('pdfYear').value);
+  const candidates=CavryonPdf.extractBankCandidates(lines,{statementYear:year});
+  if(!lines.length){$('status').textContent='No selectable PDF text found. This statement may be scanned; use CSV or obtain a text-based PDF. No transactions imported.';uploadFeedback('bankPdf','No selectable PDF text in '+file.name+'.',false);return}
+  pdfRowView(candidates,lines);
+  if(!candidates.length){
+   $('pdfStatus').textContent='The PDF has selectable text, but no transaction rows matched the supported layouts. Inspect the extracted text below and add transactions manually if appropriate. No data imported.';
+   uploadFeedback('bankPdf',file.name+' — text extracted; manual review needed',false);
+  }else uploadFeedback('bankPdf',file.name+' — '+candidates.length+' candidate rows; review below.',true);
+  $('status').textContent='PDF text extracted locally. Nothing will be imported until you confirm reviewed transactions.';
+ }catch(error){$('status').textContent='PDF import not completed: '+error.message;uploadFeedback('bankPdf',error.message,false)}
+});
+$('confirmPdf').addEventListener('click',()=>{
+ try{
+  const selected=Array.from($('pdfRows').children).filter(row=>row.querySelector('input[type=checkbox]').checked);
+  const reviewed=selected.map(row=>{
+   const cells=row.querySelectorAll('input');return {day:cells[1].value,description:cells[2].value,amount:cells[3].value};
+  });
+  const clean=CavryonPdf.validateReviewedRows(reviewed);
+  sources.bank=clean;fictional=false;resetPdfReview();render();
+  $('status').textContent='Imported '+clean.length+' manually reviewed bank transactions from PDF. Bank totals may still omit transactions not recognized in the statement.';
+ }catch(error){$('pdfStatus').textContent=error.message}
+});
+$('cancelPdf').addEventListener('click',()=>{resetPdfReview();$('status').textContent='PDF import canceled; no PDF transactions were imported.'});
+for(const x of ['bank','shopify','meta','payouts'])$(x).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6){$('status').textContent='Maximum file size is 5MB';uploadFeedback(x,'File exceeds 5 MB limit.',false);return}uploadFeedback(x,'Reading '+f.name+'…',null);try{const p=parse(x,await f.text());sources[x]=p.entries;fictional=false;render();$('status').textContent+=' · '+x+' rejected '+p.rejected+' rows. Verify sign and columns.';uploadFeedback(x,'✓ '+f.name+' — '+p.entries.length+' rows loaded'+(p.rejected?' ('+p.rejected+' rejected)':''),true)}catch(err){$('status').textContent='CSV error: '+err.message;uploadFeedback(x,'Upload failed: '+err.message,false)}e.target.value=''});
+for(const x of ['balance','receipts','payments','commitment','due'])$(x).addEventListener('input',()=>x==='balance'?render():plan());
+$('sample').onclick=()=>{resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sample()};$('reset').onclick=()=>{resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sources={bank:[],shopify:[],meta:[],payouts:[]};fictional=false;$('balance').value=0;render()};
+$('export').onclick=()=>{const rows=['month,shopify_order_sales,meta_spend,bank_net_movement',...months().map(m=>[m,sum('shopify',[m]),sum('meta',[m]),sum('bank',[m])].join(','))];const u=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='cavryon-summary.csv';a.click();URL.revokeObjectURL(u)};sample();
+</script></body></html>:'Money in +
+ });
+ $('pdfReview').hidden=false;
+ $('pdfStatus').textContent=rows.length+' candidate transaction lines found. Review all entries and signs against the PDF. If something is missing, add a row manually. The preview does not establish statement completeness.';
+ $('pdfReview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('addPdfRow').addEventListener('click',()=>{
+ if($('pdfRows').children.length>=500){$('pdfStatus').textContent='Maximum 500 rows in this pilot.';return}
+ const tr=document.createElement('tr');
+ const tick=document.createElement('input');tick.type='checkbox';tick.checked=true;
+ const date=document.createElement('input');date.type='date';
+ const desc=document.createElement('input');desc.type='text';desc.placeholder='Transaction description';
+ const amt=document.createElement('input');amt.type='number';amt.step='0.01';amt.placeholder='Signed amount';
+ for(const input of [tick,date,desc,amt]){const td=document.createElement('td');td.appendChild(input);tr.appendChild(td)}
+ const pg=document.createElement('td');pg.textContent='Manual';tr.appendChild(pg);
+ $('pdfRows').appendChild(tr);
+ $('pdfStatus').textContent='Manual row added. Enter the date, description and signed amount after checking the original PDF.';
+});
+function loadPdfJs(){
+ return new Promise((resolve,reject)=>{
+  if(window.pdfjsLib){resolve(window.pdfjsLib);return}
+  const script=document.createElement('script');
+  script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  script.crossOrigin='anonymous';
+  script.onload=()=>window.pdfjsLib?resolve(window.pdfjsLib):reject(Error('PDF reader unavailable.'));
+  script.onerror=()=>reject(Error('Unable to load the PDF reader library. Check your network connection.'));
+  document.head.appendChild(script);
+ });
+}
+async function pdfLines(file){
+ const lib=await loadPdfJs();
+ lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+ if(doc.numPages>20)throw Error('PDF exceeds the 20-page limit for this pilot.');
+ const lines=[];
+ for(let p=1;p<=doc.numPages;p++){
+  const page=await doc.getPage(p),content=await page.getTextContent();
+  const groups=new Map();
+  for(const item of content.items){
+   const str=String(item.str||'').trim();
+   if(!str)continue;
+   const y=Math.round(item.transform?.[5]||0);
+   const list=groups.get(y)||[];list.push({x:item.transform?.[4]||0,str});groups.set(y,list);
+  }
+  for(const parts of groups.values())lines.push({page:p,text:parts.sort((a,b)=>a.x-b.x).map(v=>v.str).join(' ')});
+ }
+ return lines;
+}
+$('bankPdf').addEventListener('change',async event=>{
+ const file=event.target.files[0];event.target.value='';if(!file)return;
+ resetPdfReview();
+ const filenameYear=file.name.match(/(?:19|20)\d{2}(?=[-_\.])/);
+ if(!$('pdfYear').value&&filenameYear)$('pdfYear').value=filenameYear[0];
+ if(file.size>8*1024*1024){$('status').textContent='PDF exceeds 8 MB limit.';uploadFeedback('bankPdf','PDF exceeds 8 MB limit.',false);return}
+ if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){$('status').textContent='Select a PDF file.';return}
+ $('status').textContent='Extracting PDF text in your browser...';uploadFeedback('bankPdf','Reading '+file.name+'…',null);
+ try{
+  const lines=await pdfLines(file),year=Number($('pdfYear').value);
+  const candidates=CavryonPdf.extractBankCandidates(lines,{statementYear:year});
+  if(!lines.length){$('status').textContent='No selectable PDF text found. This statement may be scanned; use CSV or obtain a text-based PDF. No transactions imported.';uploadFeedback('bankPdf','No selectable PDF text in '+file.name+'.',false);return}
+  pdfRowView(candidates,lines);
+  if(!candidates.length){
+   $('pdfStatus').textContent='The PDF has selectable text, but no transaction rows matched the supported layouts. Inspect the extracted text below and add transactions manually if appropriate. No data imported.';
+   uploadFeedback('bankPdf',file.name+' — text extracted; manual review needed',false);
+  }else uploadFeedback('bankPdf',file.name+' — '+candidates.length+' candidate rows; review below.',true);
+  $('status').textContent='PDF text extracted locally. Nothing will be imported until you confirm reviewed transactions.';
+ }catch(error){$('status').textContent='PDF import not completed: '+error.message;uploadFeedback('bankPdf',error.message,false)}
+});
+$('confirmPdf').addEventListener('click',()=>{
+ try{
+  const selected=Array.from($('pdfRows').children).filter(row=>row.querySelector('input[type=checkbox]').checked);
+  const reviewed=selected.map(row=>{
+   const cells=row.querySelectorAll('input');return {day:cells[1].value,description:cells[2].value,amount:cells[3].value};
+  });
+  const clean=CavryonPdf.validateReviewedRows(reviewed);
+  sources.bank=clean;fictional=false;resetPdfReview();render();
+  $('status').textContent='Imported '+clean.length+' manually reviewed bank transactions from PDF. Bank totals may still omit transactions not recognized in the statement.';
+ }catch(error){$('pdfStatus').textContent=error.message}
+});
+$('cancelPdf').addEventListener('click',()=>{resetPdfReview();$('status').textContent='PDF import canceled; no PDF transactions were imported.'});
+for(const x of ['bank','shopify','meta','payouts'])$(x).addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6){$('status').textContent='Maximum file size is 5MB';uploadFeedback(x,'File exceeds 5 MB limit.',false);return}uploadFeedback(x,'Reading '+f.name+'…',null);try{const p=parse(x,await f.text());sources[x]=p.entries;fictional=false;render();$('status').textContent+=' · '+x+' rejected '+p.rejected+' rows. Verify sign and columns.';uploadFeedback(x,'✓ '+f.name+' — '+p.entries.length+' rows loaded'+(p.rejected?' ('+p.rejected+' rejected)':''),true)}catch(err){$('status').textContent='CSV error: '+err.message;uploadFeedback(x,'Upload failed: '+err.message,false)}e.target.value=''});
+for(const x of ['balance','receipts','payments','commitment','due'])$(x).addEventListener('input',()=>x==='balance'?render():plan());
+$('sample').onclick=()=>{resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sample()};$('reset').onclick=()=>{resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sources={bank:[],shopify:[],meta:[],payouts:[]};fictional=false;$('balance').value=0;render()};
+$('export').onclick=()=>{const rows=['month,shopify_order_sales,meta_spend,bank_net_movement',...months().map(m=>[m,sum('shopify',[m]),sum('meta',[m]),sum('bank',[m])].join(','))];const u=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='cavryon-summary.csv';a.click();URL.revokeObjectURL(u)};sample();
+</script></body></html>)+candidate.magnitude.toFixed(2)+(r.candidateAmounts.length>1?' · possible balance/other column':'');
+        chooser.appendChild(option);
+      }
+    }
+    chooser.addEventListener('change',()=>{if(chooser.value)amt.value=chooser.value});
+    amountCell.appendChild(chooser);
+    const hint=document.createElement('small');hint.textContent=r.warning||'Confirm the amount and direction against the statement.';
+    hint.style.cssText='display:block;margin-top:6px;font-size:11px;color:#83622b';amountCell.appendChild(hint);
+  }
+  tr.appendChild(amountCell);
   const pg=document.createElement('td');pg.textContent=r.page||'—';tr.appendChild(pg);$('pdfRows').appendChild(tr);
  });
  $('pdfReview').hidden=false;
