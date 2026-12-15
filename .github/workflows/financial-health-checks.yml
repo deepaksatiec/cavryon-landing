@@ -26,19 +26,15 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.0-noble
     permissions:
       contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install Playwright browser
-        run: |
-          npm install --no-save playwright@1.58.0
-          npx playwright install --with-deps chromium
+      - name: Install matching Playwright package
+        run: npm install --no-save playwright@1.58.0
       - name: Start isolated local test web server
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/cavryon-http.log 2>&1 &
