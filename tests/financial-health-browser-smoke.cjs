@@ -82,6 +82,32 @@ const { chromium } = require('playwright');
  if(signed!=='-42')throw new Error('Amount choice did not populate the signed amount');
  await page.locator('#confirmPdf').click();
  if(!(await page.locator('#status').innerText()).includes('Imported 1'))throw new Error('PDF review confirmation failed');
+ // Verify a complete two-page Mercury statement through the actual PDF review UI.
+ await page.evaluate(()=>{
+  const cover=['Mercury November 2026 statement','Beginning Balance $100.00',
+   'Total withdrawals −$40.00','Total deposits $50.00','Statement balance $110.00'];
+  const ledger=['Nov 01 Shopify ACH In $50.00 $150.00','Nov 02 Facebook ••4460 −$40.00 $110.00'];
+  window.pdfjsLib.getDocument=()=>({promise:Promise.resolve({
+   numPages:2,
+   getPage:async p=>({getTextContent:async()=>({items:(p===1?cover:ledger).map((str,i)=>({
+    str,transform:[1,0,0,1,10,500-i*25]
+   }))})})
+  })});
+ });
+ const [mercuryChooser]=await Promise.all([
+  page.waitForEvent('filechooser'),page.locator('label[for="bankPdf"].upload-trigger').click()
+ ]);
+ await mercuryChooser.setFiles({name:'verified-mercury.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 synthetic')});
+ await page.waitForFunction(()=>document.getElementById('pdfReview').hidden===false);
+ if(!(await page.locator('#pdfStatus').innerText()).includes('reconciled'))
+  throw new Error('Mercury preview totals failed reconciliation: '+await page.locator('#pdfStatus').innerText());
+ await page.locator('#confirmPdf').click();
+ if(!(await page.locator('#bankValidation').innerText()).includes('MERCURY VERIFIED'))
+  throw new Error('Mercury verification result missing from dashboard');
+ if((await page.locator('#cash').innerText())!=='$110.00')
+  throw new Error('Verified closing balance not reflected in cash card');
+ if((await page.locator('#movement').innerText())!=='$10.00')
+  throw new Error('Verified bank net movement incorrect');
  if(errors.length)throw new Error('Browser page errors: '+errors.join(' | '));
  await browser.close();
  console.log('Financial Health browser smoke: CSV uploads, PDF review, and calculations PASS');
