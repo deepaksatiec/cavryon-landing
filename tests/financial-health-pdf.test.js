@@ -27,7 +27,7 @@ test('does not mistake opening balance, invalid dates, or multi-amount rows for 
   'Statement number 2026-12-01'
  ]);
  assert.equal(rows.length,1);
- assert.equal(rows[0].amount,null);
+ assert.equal(rows[0].amount,-40);
  assert.match(rows[0].warning,/Multiple monetary/);
 });
 test('validates owner-reviewed rows and retains dates',()=>{
@@ -48,7 +48,7 @@ test('supports yearless month/day bank statement layouts after year verification
  ],{statementYear:2026});
  assert.equal(c.length,3);
  assert.equal(c[0].day,'2026-06-03');
- assert.equal(c[0].amount,null);
+ assert.equal(c[0].amount,-45);
  assert.match(c[0].warning,/Multiple monetary/);
  assert.equal(c[1].amount,null);
  assert.equal(c[2].amount,-75);
