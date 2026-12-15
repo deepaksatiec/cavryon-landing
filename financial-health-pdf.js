@@ -25,7 +25,7 @@ function extractBankCandidates(lines){
   let description=match[2].trim();
   // Many statements end rows with transaction amount AND running balance.
   // A second monetary amount in the description must never become a match.
-  if(/(?:[-+]?\\$?\\s*[\\d,]+\\.\\d{2}|\\([\\s$\\d,.]+\\))/.test(description))continue;
+  if(/(?:[-+]?\$?\s*[\d,]+\.\d{2}|\([\s$\d,.]+\))/.test(description))continue;
   if(/^(opening|closing|beginning|ending|available|current|daily|total)\s+(balance|deposits|withdrawals)/i.test(description))continue;
   let token=match[3].replace(/[$,\s]/g,''),amount=null;
   const isParenthesized=token.startsWith('(')&&token.endsWith(')');
