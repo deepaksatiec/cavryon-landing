@@ -70,9 +70,18 @@ function extractBankCandidates(lines, options={}) {
     return {label:token,magnitude:Number(magnitude.toFixed(2)),
       sign:marker?(marker==='CR'||marker==='CREDIT'?'in':'out'):(negative||clean.startsWith('-')?'out':clean.startsWith('+')?'in':null)};
   }).filter(Boolean);
+  // For statement formats with a signed transaction column: prefer the
+  // unique explicitly signed amount, even if a running balance follows.
+  // An unsigned standalone amount can be positive when the user explicitly
+  // confirms this convention for the uploaded statement.
+  const explicit=candidateAmounts.filter(c=>c.sign!==null);
+  if(explicit.length===1)value=explicit[0].sign==='out'?-explicit[0].magnitude:explicit[0].magnitude;
+  else if(explicit.length>1)value=null;
+  else if(candidateAmounts.length===1&&options.unsignedMeansInflow===true)
+    value=candidateAmounts[0].magnitude;
   out.push({day,description,amount:value,candidateAmounts,
     sourceLine:text,page:typeof item==='string'?null:(item.page||null),
-    warning:amounts.length>1?'Multiple monetary columns detected; choose transaction amount and sign manually.':(value===null?'Confirm transaction amount and debit/credit sign.':'')});
+    warning:value!==null?(amounts.length>1?'Unique signed transaction candidate identified; verify against running balance.':'Signed amount inferred from statement convention; confirm against source.'):(amounts.length>1?'Multiple monetary columns detected; choose transaction amount and sign manually.':'Confirm transaction amount and debit/credit sign.')});
  }
  return out;
 }
