@@ -81,3 +81,21 @@ test('single unsigned PDF amount stays for explicit directional review',()=>{
  assert.deepEqual(row.candidateAmounts.map(c=>c.magnitude),[89.16]);
  assert.equal(row.candidateAmounts[0].sign,null);
 });
+
+test('uses uniquely signed negative transaction with unsigned running balance',()=>{
+ const [row]=P.extractBankCandidates(['06/01 Facebook ••2572 -89.16 1234.00'],{statementYear:2026,unsignedMeansInflow:true});
+ assert.equal(row.amount,-89.16);
+ assert.equal(row.candidateAmounts.length,2);
+});
+test('positive standalone transaction is money in when user confirms statement convention',()=>{
+ const [row]=P.extractBankCandidates(['06/02 CUSTOMER DEPOSIT 140.50'],{statementYear:2026,unsignedMeansInflow:true});
+ assert.equal(row.amount,140.5);
+});
+test('unsigned amount with running balance stays ambiguous even when positive convention enabled',()=>{
+ const [row]=P.extractBankCandidates(['06/02 TRANSFER 140.50 2200.00'],{statementYear:2026,unsignedMeansInflow:true});
+ assert.equal(row.amount,null);
+});
+test('two signed monetary values stay unresolved to avoid confusing running balance',()=>{
+ const [row]=P.extractBankCandidates(['06/02 TRANSFER -140.50 -2200.00'],{statementYear:2026,unsignedMeansInflow:true});
+ assert.equal(row.amount,null);
+});
