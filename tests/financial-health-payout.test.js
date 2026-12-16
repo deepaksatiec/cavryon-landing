@@ -48,3 +48,23 @@ test('ambiguous report without a valid net payout cannot be silently imported',(
  assert.equal(info.needsMapping,true);
  assert.throws(()=>P.parse('Transaction Date,Gross Sales,Fees,Refunds\n2026-11-01,300.00,10.00,20.00'),/Unable to identify/);
 });
+
+test('real Shopify Payouts export with Total column keeps same-day payouts separate',()=>{
+ const csv='Payout Date,Status,Charges,Refunds,Adjustments,Marketplace Sales Tax,Advances,Reserved Funds,Fees,Retried Amount,Total,Currency,Bank Reference\n'+
+ '2026-11-30,paid,650.00,0.00,0.00,0.00,0.00,0.00,27.92,0.00,622.08,USD,111000022592129\n'+
+ '2026-11-30,paid,78.00,0.00,0.00,0.00,0.00,0.00,3.53,0.00,74.47,USD,1054763127614\n'+
+ '2026-11-04,paid,135.00,0.00,0.00,0.00,0.00,0.00,2.13,0.00,132.87,USD,111000026158534\n'+
+ '2026-11-15,paid,0.00,92.00,0.00,0.00,0.00,0.00,0.00,0.00,-92.00,USD,';
+ const info=P.inspect(csv);
+ assert.equal(info.isPayoutSummary,true);
+ assert.equal(info.amount,'total');
+ assert.equal(info.payoutId,'bankreference');
+ assert.equal(info.needsMapping,false);
+ const result=P.parse(csv);
+ assert.equal(result.entries.length,3);
+ assert.equal(result.nonpositive,1);
+ assert.equal(result.entries[0].amount,622.08);
+ assert.equal(result.entries[1].amount,74.47);
+ assert.equal(result.entries[0].day,result.entries[1].day);
+ assert.equal(result.metadata.grouping,'one row per payout (same-day payouts remain separate)');
+});
