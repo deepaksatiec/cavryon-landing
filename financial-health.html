@@ -204,14 +204,15 @@ function showBankBatchReport(successes,failures){
  const failuresText=failures.map(x=>x.filename+': '+x.reason).join(' · ');
  $('bankBatchReport').textContent='Loaded Mercury months: '+months+'. '+(successesText?'Imported: '+successesText+'. ':'')+(failuresText?'Not imported: '+failuresText+'. ':'')+'Files are kept only in this tab/session; refreshing clears them.';
 }
+function bankMonths(){return CavryonFinance.monthsForSource(sources,'bank')}
 function bankPeriod(){
- const dates=sources.bank.map(x=>x.date).filter(Boolean).sort();
+ const dates=bankMonths().filter(month=>sources.bank.some(x=>x.date===month));
  if(!dates.length)return '';
- return dates[0]===dates[dates.length-1]?dates[0]:dates[0]+' to '+dates[dates.length-1];
+ return dates[0]===dates[dates.length-1]?dates[0]:dates[0]+' to '+dates.at(-1);
 }
 const number=CavryonFinance.amount;
 const parse=(type,text)=>CavryonFinance.parseSource(type,text);
-const months=()=>CavryonFinance.monthsFor(sources);
+const months=()=>CavryonFinance.monthsForSource(sources,'shopify').length?CavryonFinance.monthsForSource(sources,'shopify'):(CavryonFinance.monthsForSource(sources,'meta').length?CavryonFinance.monthsForSource(sources,'meta'):CavryonFinance.monthsFor(sources));
 const sum=(type,ms)=>CavryonFinance.total(sources,type,ms);
 function sample(){sources={payouts:[],bank:[2300,-3100,1200,-900,1400,-2500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),shopify:[11000,12600,14900,13400,15800,17500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),meta:[3100,3400,3900,4100,4400,5000].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount}))};fictional=true;realStarted=false;bankVerification=null;mercuryStatements=[];$('bankBatchReport').textContent='Fictional demo: no Mercury statements loaded.';balanceOrigin='sample';$('balance').value=28500;Object.entries({receipts:2500,payments:2100,commitment:8000,due:5}).forEach(([id,val])=>$(id).value=val);render()}
 function renderReconciliation(){
@@ -223,17 +224,21 @@ function renderReconciliation(){
 }
 function renderBankCashFlow(ms){
  const hasBank=sources.bank.length>0;
+ const shown=mercuryStatements.filter(x=>ms.includes(x.month));
+ const scoped=shown.length?CavryonBankBatch.totals(shown):null;
+ const continuity=CavryonBankBatch.continuity(shown);
+ const issue=continuity.issues.length>0;
  const aggregates=CavryonFinance.bankCashByMonth(sources.bank,ms);
  const deposits=aggregates.reduce((n,x)=>n+Math.round(x.deposits*100),0)/100;
  const withdrawals=aggregates.reduce((n,x)=>n+Math.round(x.withdrawals*100),0)/100;
  const net=Number((deposits+withdrawals).toFixed(2));
- const statementValidated=Boolean(bankVerification?.validated);
+ const statementValidated=Boolean(scoped?.verified&&bankVerification?.validated);
  $('bankDeposits').textContent=hasBank?fmtExact(deposits):'Not uploaded';
  $('bankWithdrawals').textContent=hasBank?fmtExact(withdrawals):'Not uploaded';
  $('bankNet').textContent=hasBank?fmtExact(net):'Not uploaded';
  $('bankNetLabel').textContent=hasBank?'Net cash movement ('+bankPeriod()+')':'Net cash movement';
- $('bankClosing').textContent=statementValidated?fmtExact(bankVerification.closing):'Not verified';
- $('bankClosingLabel').textContent=statementValidated?'Verified closing balance ('+bankVerification.asOf+')':'Statement closing balance';
+ $('bankClosing').textContent=statementValidated?fmtExact(scoped.closing):'Not verified';
+ $('bankClosingLabel').textContent=statementValidated?'Verified closing balance ('+scoped.asOf+')':'Statement closing balance';
  const max=Math.max(1,...aggregates.flatMap(x=>[x.deposits,Math.abs(x.withdrawals)]));
  const chart=$('bankCashChart');chart.replaceChildren();
  for(const month of aggregates){
@@ -257,10 +262,13 @@ function renderBankCashFlow(ms){
   }
   chart.appendChild(card);
  }
- $('bankCashNote').textContent=!hasBank?'No bank transactions imported. Upload your Mercury PDF or bank CSV to see actual cash movement.':(statementValidated?'Verified Mercury statements: '+mercuryStatements.length+' month(s), '+bankVerification.totalRows+' transactions and '+bankVerification.dailyMatches+' of '+bankVerification.dailyCount+' daily balances reconciled.':'Unverified bank import: these figures are computed from selected transactions but have not been reconciled to an original statement. Missing months are not treated as zero.');
+ $('bankCashNote').textContent=!hasBank?'No bank transactions imported. Upload your Mercury PDF or bank CSV to see actual cash movement.':(statementValidated?'Displayed '+shown.length+' verified Mercury month(s) ('+bankPeriod()+'): '+scoped.rows+' transactions and '+scoped.dailyMatches+' of '+scoped.dailyCount+' daily balances reconciled. '+(issue?'Month-to-month balance continuity issue: '+continuity.issues.map(x=>x.from+' → '+x.to+' ('+(x.type==='balance-mismatch'?'closing/opening mismatch':'missing month')+')').join('; ')+'.':'Consecutive statement balances '+(continuity.matched.length?'match':'have no adjacent pair to compare')+'.')+(mercuryStatements.length>shown.length?' '+(mercuryStatements.length-shown.length)+' older verified month(s) outside this reporting window.':''):'Unverified bank import: these figures are computed from selected transactions but have not been reconciled to an original statement. Missing months are not treated as zero.');
 }
 function render(){
- const ms=months(),hasShopify=sources.shopify.length>0,hasMeta=sources.meta.length>0,hasBank=sources.bank.length>0;
+ const ms=months(),bankMs=bankMonths(),hasShopify=sources.shopify.length>0,hasMeta=sources.meta.length>0,hasBank=sources.bank.length>0;
+ const shownStatements=mercuryStatements.filter(x=>bankMs.includes(x.month));
+ const bankStats=shownStatements.length?CavryonBankBatch.totals(shownStatements):null;
+ const bankContinuity=CavryonBankBatch.continuity(shownStatements);
  const currentMonth=new Date().toISOString().slice(0,7);
  const refunds=sources.shopify.filter(r=>ms.includes(r.date)).reduce((n,r)=>n+(r.refundedAmount||0),0);
  const values=ms.map(m=>({m,s:sum('shopify',[m]),a:sum('meta',[m])})),mx=Math.max(1,...values.flatMap(v=>[hasShopify?v.s:0,hasMeta?v.a:0]));
@@ -268,13 +276,13 @@ function render(){
  $('cash').textContent=hasBalance?fmtExact(entered):'Not provided';
  $('cashLabel').textContent=balanceOrigin==='statement'&&bankVerification?.validated?'Verified bank balance ('+bankVerification.asOf+')':(fictional?'Cash balance (sample)':'Cash balance (manual / not verified)');
  $('sales').textContent=hasShopify?fmt(sum('shopify',ms)):'Not uploaded';
- $('movement').textContent=hasBank?fmtExact(sum('bank',ms)):'Not uploaded';
+ $('movement').textContent=hasBank?fmtExact(sum('bank',bankMs)):'Not uploaded';
  $('movementLabel').textContent=hasBank?'Bank net movement ('+bankPeriod()+')':'Bank movement (not uploaded)';
  $('adspend').textContent=hasMeta?fmt(sum('meta',ms)):'Not uploaded';
  $('shopifyLoaded').textContent=hasShopify?(fictional?'Shopify: fictional sample':'Shopify: '+sources.shopify.length+' order rows loaded'):'Shopify: not uploaded';
  $('shopifySummaryText').textContent=hasShopify?'Gross orders '+fmtExact(sum('shopify',ms)):'No order CSV available';
  $('bankLoaded').textContent=hasBank?(fictional?'Mercury / bank: fictional sample':(bankVerification?.validated?'Mercury: '+mercuryStatements.length+' verified month(s)':'Bank: uploaded, not verified')):'Mercury / bank: not uploaded';
- $('bankSummaryText').textContent=hasBank?(bankPeriod()+' · '+sources.bank.length+' transactions'):'Choose Bank PDF and upload your Mercury statement';
+ $('bankSummaryText').textContent=hasBank?(bankPeriod()+' · '+(bankStats?.rows??sources.bank.filter(x=>bankMs.includes(x.date)).length)+' transactions displayed'):'Choose Bank PDF and upload your Mercury statement';
  $('metaLoaded').textContent=hasMeta?(fictional?'Meta Ads: fictional sample':'Meta Ads: imported'):'Meta Ads: not uploaded';
  $('status').textContent=(fictional?'FICTIONAL SAMPLE — no actual business data. ':'UPLOADED SOURCES ONLY — no sample figures. ')+Object.entries(sources).map(([k,v])=>k+': '+(v.length?v.length+' rows':'not uploaded')).join(' · ');
  $('bars').innerHTML=hasShopify||hasMeta?values.map(x=>'<div class="m">'+
@@ -282,8 +290,8 @@ function render(){
    (hasMeta?'<div class="bar-group"><span class="bar-value ads-value" title="Meta ad spend: '+fmt(x.a)+'">'+fmtCompact(x.a)+'</span><div class="a" role="img" aria-label="Meta ad spend '+fmt(x.a)+'" title="Meta ad spend: '+fmt(x.a)+'" style="height:'+Math.max(2,120*Math.max(0,x.a)/mx)+'px"></div></div>':'')+
    '<span class="chart-month">'+x.m+(x.m===currentMonth?' *':'')+'</span></div>').join(''):'<p class="muted">Upload Shopify or Meta CSV to see monthly data. No sample data is used.</p>';
  $('limitations').textContent=(fictional?'All displayed values are fictional sample data. ':'Data shown only for imported files. ')+(hasShopify?'Shopify gross order totals are before recorded refunds of '+fmtExact(refunds)+'; payout timing and fees are not deducted. ':'Shopify data is missing. ')+(hasMeta?'':'Meta Ads source missing; no Meta spending figure is inferred from bank charges. ')+(hasBank?'Bank covers only '+bankPeriod()+'. ':'Bank source missing. ')+'Transfers are not automatically revenue; no profit or ROAS is calculated.';
- $('bankValidation').textContent=!hasBank?'Bank source not uploaded.':(bankVerification?.validated?'✓ MERCURY VERIFIED: '+bankVerification.totalRows+' transactions across '+mercuryStatements.length+' verified months, deposits '+fmtExact(bankVerification.deposits)+', withdrawals '+fmtExact(bankVerification.withdrawals)+', '+bankVerification.dailyMatches+' of '+bankVerification.dailyCount+' daily balances matched.':('BANK DATA NOT RECONCILED — imported '+sources.bank.length+' transactions'+(bankVerification?' (statement total mismatch).':' (no statement reference).')));
- renderBankCashFlow(ms);renderReconciliation();plan();
+ $('bankValidation').textContent=!hasBank?'Bank source not uploaded.':(bankVerification?.validated&&bankStats?'✓ MERCURY VERIFIED (DISPLAYED PERIOD '+bankPeriod()+'): '+bankStats.rows+' transactions across '+shownStatements.length+' month(s), deposits '+fmtExact(bankStats.deposits)+', withdrawals '+fmtExact(bankStats.withdrawals)+', '+bankStats.dailyMatches+' of '+bankStats.dailyCount+' daily balances matched. '+(bankContinuity.issues.length?'WARNING: consecutive statement balance mismatch/gap ('+bankContinuity.issues.map(x=>x.from+' → '+x.to).join(', ')+').':'Month-to-month balance continuity '+(bankContinuity.matched.length?'checked':'not applicable for one month')+'.'):('BANK DATA NOT RECONCILED — imported '+sources.bank.length+' transactions'+(bankVerification?' (statement total mismatch).':' (no statement reference).')));
+ renderBankCashFlow(bankMs);renderReconciliation();plan();
 }
 function plan(){
  const present=$('balance').value.trim()!=='';
