@@ -62,6 +62,27 @@ const { chromium } = require('playwright');
  }
  const matched=await page.locator('#matched').innerText();
  if(matched!=='1')throw new Error('Shopify payout-to-bank upload failed; matched '+matched);
+ // Shopify payout CSV aliases should import without a manual rename.
+ await page.locator('#payouts').setInputFiles({
+   name:'payout-net-alias.csv',mimeType:'text/csv',
+   buffer:Buffer.from('Payout Date,Net Payout Amount,Payout ID\n2026-12-01,225.00,123')
+ });
+ await page.waitForFunction(()=>document.getElementById('payoutsResult').textContent.includes('payout(s) imported'));
+ if((await page.locator('#matched').innerText())!=='1')
+  throw new Error('Net payout alias import did not reconcile with bank');
+ // Unknown but valid headers must trigger explicit user column review.
+ await page.locator('#payouts').setInputFiles({
+   name:'settlement-export.csv',mimeType:'text/csv',
+   buffer:Buffer.from('Disbursement Date,Settlement Value\n2026-12-01,225.00')
+ });
+ await page.waitForFunction(()=>document.getElementById('payoutMapping').hidden===false);
+ await page.locator('#payoutDateColumn').selectOption('disbursementdate');
+ await page.locator('#payoutAmountColumn').selectOption('settlementvalue');
+ await page.locator('#confirmPayoutMapping').click();
+ if((await page.locator('#matched').innerText())!=='1')
+  throw new Error('Confirmed payout mapping did not reconcile');
+ if(await page.locator('#payoutMapping').isVisible())
+  throw new Error('Payout mapping review did not close after confirmation');
  // Stub PDF.js only to exercise the browser's event-handling and user confirmation.
  await page.evaluate(()=>{
   window.pdfjsLib={
