@@ -29,5 +29,24 @@ function totals(statements){
   deposits:sum('deposits'),withdrawals:sum('withdrawals'),closing:last?.stats.closing??null,asOf:last?.asOf??null,
   dailyCount:entries.reduce((n,x)=>n+x.stats.dailyCount,0),dailyMatches:entries.reduce((n,x)=>n+x.stats.dailyMatches,0)};
 }
-return {validatedStatement,merge,totals};
+// Verify balances across consecutive monthly statements separately from each PDF's
+// own internal reconciliation. Missing intervening months are reported as gaps.
+function continuity(statements){
+ const items=[...(statements||[])].sort((a,b)=>a.month.localeCompare(b.month));
+ const issues=[],matched=[];
+ const nextMonth=m=>{const [year,month]=m.split('-').map(Number);const d=new Date(Date.UTC(year,month,1));return d.toISOString().slice(0,7)};
+ for(let i=1;i<items.length;i++){
+  const previous=items[i-1],current=items[i];
+  if(nextMonth(previous.month)!==current.month){
+   issues.push({type:'missing-month',from:previous.month,to:current.month});
+   continue;
+  }
+  const previousClose=Number(previous.summary?.closing),currentOpen=Number(current.summary?.opening);
+  if(!Number.isFinite(previousClose)||!Number.isFinite(currentOpen)||Math.round(previousClose*100)!==Math.round(currentOpen*100)){
+   issues.push({type:'balance-mismatch',from:previous.month,to:current.month,previousClose,currentOpen});
+  }else matched.push({from:previous.month,to:current.month});
+ }
+ return {matched,issues,passed:items.length>0&&issues.length===0};
+}
+return {validatedStatement,merge,totals,continuity};
 });
