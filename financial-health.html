@@ -237,8 +237,8 @@ function showPayoutMapping(text,filename,info){
 function acceptPayoutImport(data,file){
  firstRealUpload();sources.payouts=data.entries;render();clearPayoutMapping();
  const note=data.metadata.transactionLevel?' · '+data.metadata.grouping+' grouping':'';
- uploadFeedback('payouts','✓ '+file+': '+data.entries.length+' payout(s) imported'+note+(data.rejected?' · '+data.rejected+' rows rejected':''),true);
- $('status').textContent='Shopify payout CSV imported: '+data.entries.length+' payout(s). '+(data.metadata.transactionLevel?'Transaction rows grouped by '+data.metadata.grouping+'. ':'')+(data.rejected?'Rejected '+data.rejected+' invalid row(s).':'');
+ uploadFeedback('payouts','✓ '+file+': '+data.entries.length+' positive payout(s) imported'+note+(data.nonpositive?' · '+data.nonpositive+' negative/zero adjustments excluded from positive payout matching':'')+(data.rejected?' · '+data.rejected+' rows rejected':''),true);
+ $('status').textContent='Shopify payout CSV imported: '+data.entries.length+' positive payout(s). '+(data.metadata.transactionLevel?'Transaction rows grouped by '+data.metadata.grouping+'. ':'')+(data.nonpositive?data.nonpositive+' nonpositive payout adjustment(s) excluded from positive deposit matching. ':'')+(data.rejected?'Rejected '+data.rejected+' invalid row(s).':'');
 }
 $('confirmPayoutMapping').addEventListener('click',()=>{
  if(!pendingPayoutCSV)return;
