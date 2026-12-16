@@ -145,3 +145,12 @@ test('reporting window does not equate missing bank months to observed zero',()=
  assert.equal(rows.filter(x=>x.available).length,2);
  assert.equal(rows.find(x=>x.month==='2026-07').available,false);
 });
+
+test('payouts older than bank coverage are not called missing money',()=>{
+ const payouts=[{day:'2025-11-10',amount:100},{day:'2026-11-10',amount:220}];
+ const bank=[{day:'2026-11-11',amount:220,description:'Shopify'}];
+ const result=F.reconcilePayouts(payouts,bank);
+ assert.equal(result.matched.length,1);
+ assert.equal(result.outsideCoverage.length,1);
+ assert.equal(result.unmatched.length,0);
+});
