@@ -46,6 +46,13 @@ const { chromium } = require('playwright');
     if((await page.locator('#bars .shopify-value').count())!==0)
      throw new Error('Sample chart bars remain visible after real import');
   }
+  if(id==='bank'){
+    if((await page.locator('#bankDeposits').innerText())!=='$225.00')throw new Error('Bank deposit KPI missing');
+    if((await page.locator('#bankWithdrawals').innerText())!=='-$55.00')throw new Error('Bank withdrawals KPI missing');
+    if((await page.locator('#bankNet').innerText())!=='$170.00')throw new Error('Bank net cash flow wrong');
+    if((await page.locator('#bankCashChart .bank-month:not(.missing)').count())!==1)throw new Error('Cash chart should have exactly one observed month');
+    if((await page.locator('#bankClosing').innerText())!=='Not verified')throw new Error('CSV bank closing balance falsely marked verified');
+  }
   if(id==='shopify'&&(await page.locator('#adspend').innerText())!=='Not uploaded')
    throw new Error('Sample Meta spending leaked into real Shopify data');
   if(id==='bank'&&!((await page.locator('#movement').innerText()).includes(expected)))throw new Error('Bank upload failed: '+await page.locator('#status').innerText());
@@ -108,6 +115,15 @@ const { chromium } = require('playwright');
   throw new Error('Verified closing balance not reflected in cash card');
  if((await page.locator('#movement').innerText())!=='$10.00')
   throw new Error('Verified bank net movement incorrect');
+ if((await page.locator('#bankDeposits').innerText())!=='$50.00')
+  throw new Error('Verified Mercury deposit chart total incorrect');
+ if((await page.locator('#bankWithdrawals').innerText())!=='-$40.00')
+  throw new Error('Verified Mercury withdrawal chart total incorrect');
+ if((await page.locator('#bankClosing').innerText())!=='$110.00')
+  throw new Error('Verified Mercury closing balance card incorrect');
+ if(!(await page.locator('#bankCashNote').innerText()).includes('Verified Mercury statement'))
+  throw new Error('Bank cash chart verification status missing');
+
  if(errors.length)throw new Error('Browser page errors: '+errors.join(' | '));
  await browser.close();
  console.log('Financial Health browser smoke: CSV uploads, PDF review, and calculations PASS');
