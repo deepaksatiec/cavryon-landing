@@ -102,12 +102,22 @@ function parseSource(type,text){
 // Any ambiguous multiple candidates remain unresolved.
 function reconcilePayouts(payouts,bank){
  if(!Array.isArray(payouts)||!Array.isArray(bank))throw new Error('Invalid reconciliation inputs');
- const candidates=[],ambiguous=[],unmatched=[];
+ const candidates=[],ambiguous=[],unmatched=[],outsideCoverage=[];
  const used=new Set();
  const dayNumber=d=>d?Date.parse(d+'T00:00:00Z')/86400000:NaN;
  const bankRows=bank.map((r,i)=>({...r,index:i})).filter(r=>r.amount>0&&r.day&&/shopify/i.test(r.description||''));
+ const coveredMonths=new Set(bank.map(r=>r.day?.slice(0,7)).filter(Boolean));
+ const coveredDates=bank.map(r=>r.day).filter(Boolean).sort();
+ const firstBankDate=coveredDates[0]||null,lastBankDate=coveredDates.at(-1)||null;
+
  for(const [pindex,p] of payouts.entries()){
   if(!p.day||!Number.isFinite(p.amount)||p.amount<=0){unmatched.push({payoutIndex:pindex,reason:'Missing valid positive amount or payout date'});continue;}
+  // Records before the earliest bank transaction or after the latest one
+  // cannot be called missing: we have no corresponding bank coverage.
+  if(firstBankDate&&(dayNumber(p.day)<dayNumber(firstBankDate)-7||dayNumber(p.day)>dayNumber(lastBankDate)+7)){
+   outsideCoverage.push({payoutIndex:pindex,reason:'Payout date is outside imported bank transaction coverage'});continue;
+  }
+
   const possible=bankRows.filter(b=>Math.abs(dayNumber(b.day)-dayNumber(p.day))<=7&&Math.abs(Math.round(b.amount*100)-Math.round(p.amount*100))===0);
   if(possible.length!==1){(possible.length>1?ambiguous:unmatched).push({payoutIndex:pindex,reason:possible.length?'Multiple matching bank deposits':'No unique Shopify-labeled bank deposit'});continue;}
   candidates.push({payoutIndex:pindex,bankIndex:possible[0].index,amount:p.amount});
@@ -120,7 +130,7 @@ function reconcilePayouts(payouts,bank){
   used.add(c.bankIndex);matched.push(c);
  }
  const unmatchedBank=bankRows.filter(b=>!used.has(b.index)).map(b=>({bankIndex:b.index,amount:b.amount}));
- return {matched,ambiguous,unmatched,unmatchedBank,
+ return {matched,ambiguous,unmatched,outsideCoverage,unmatchedBank,
   matchedAmount:matched.reduce((n,x)=>n+x.amount,0),
   payoutAmount:payouts.reduce((n,x)=>n+(Number.isFinite(x.amount)?x.amount:0),0)};
 }
