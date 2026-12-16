@@ -411,7 +411,7 @@ $('bankPdf').addEventListener('change',async event=>{
   }catch(err){rejected.push({filename:file.name,reason:err.message})}
  }
  const batch=CavryonBankBatch.merge(mercuryStatements,verified);
- const accepted=verified.filter(x=>batch.added.includes(x.month));
+ const accepted=verified.filter((x,i,all)=>batch.added.includes(x.month)&&all.findIndex(y=>y.month===x.month)===i);
  const failed=rejected.concat(batch.rejected);
  if(accepted.length){
   mergeMercuryStatements(accepted);
