@@ -129,3 +129,19 @@ test('bank cash flow distinguishes observed zero net from a missing month',()=>{
  assert.equal(rows[1].available,true);
  assert.equal(rows[1].net,0);
 });
+
+test('Mercury bank reporting window is not shifted by newer Shopify orders',()=>{
+ const sources={bank:[{date:'2026-06',amount:100},{date:'2026-11',amount:200}],shopify:[{date:'2026-12',amount:50}]};
+ const bankMonths=F.monthsForSource(sources,'bank');
+ const shopifyMonths=F.monthsForSource(sources,'shopify');
+ assert.deepEqual(bankMonths,['2026-06','2026-07','2026-08','2026-09','2026-10','2026-11']);
+ assert.equal(shopifyMonths.at(-1),'2026-12');
+ assert.equal(F.bankCashByMonth(sources.bank,bankMonths).reduce((sum,x)=>sum+x.net,0),300);
+});
+test('reporting window does not equate missing bank months to observed zero',()=>{
+ const sources={bank:[{date:'2026-06',amount:100},{date:'2026-11',amount:200}]};
+ const rows=F.bankCashByMonth(sources.bank,F.monthsForSource(sources,'bank'));
+ assert.equal(rows.length,6);
+ assert.equal(rows.filter(x=>x.available).length,2);
+ assert.equal(rows.find(x=>x.month==='2026-07').available,false);
+});
