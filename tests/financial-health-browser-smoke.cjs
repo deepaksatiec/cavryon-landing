@@ -62,6 +62,14 @@ const { chromium } = require('playwright');
  }
  const matched=await page.locator('#matched').innerText();
  if(matched!=='1')throw new Error('Shopify payout-to-bank upload failed; matched '+matched);
+ if(!(await page.locator('#reconWorkbench').isVisible()))throw new Error('Detailed reconciliation workbench not visible');
+ if((await page.locator('#reconRows tr').count())!==1)throw new Error('Workbench did not show the matched payout row');
+ if(!(await page.locator('#reconRows').innerText()).includes('Matched'))throw new Error('Match evidence missing from workbench');
+ await page.locator('#reconStatus').selectOption('unmatched');
+ if((await page.locator('#reconRows tr').count())!==0)throw new Error('Unmatched filter did not remove matched rows');
+ await page.locator('#reconStatus').selectOption('all');
+ if(!(await page.locator('#reconFilteredSummary').innerText()).includes('1 matched'))throw new Error('Filtered summary incorrect');
+ 
  // Shopify payout CSV aliases should import without a manual rename.
  await page.locator('#payouts').setInputFiles({
    name:'payout-net-alias.csv',mimeType:'text/csv',
