@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   await chooser.setFiles({name:id+'.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
   await page.waitForFunction((id)=>{
    const el=document.getElementById(id+'Result');
-   return el && (el.textContent.includes('rows loaded')||el.textContent.includes('Upload failed'));
+   return el && (el.textContent.includes('rows loaded')||el.textContent.includes('payout(s) imported')||el.textContent.includes('Upload failed'));
   },id);
   if((await page.locator('#'+id+'Result').innerText()).includes('Upload failed'))
    throw new Error('Upload parsing failed for '+id+': '+await page.locator('#'+id+'Result').innerText());
@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
   if(id==='bank'&&!((await page.locator('#movement').innerText()).includes(expected)))throw new Error('Bank upload failed: '+await page.locator('#status').innerText());
   if(id==='shopify'&&!((await page.locator('#sales').innerText()).includes(expected)))throw new Error('Shopify upload failed');
   if(id==='meta'&&!((await page.locator('#adspend').innerText()).includes(expected)))throw new Error('Meta upload failed');
-  if(!(await page.locator('#'+id+'Result').innerText()).includes('rows loaded'))throw new Error('Upload success feedback missing for '+id);
+  if(!(await page.locator('#'+id+'Result').innerText()).includes(id==='payouts'?'payout(s) imported':'rows loaded'))throw new Error('Upload success feedback missing for '+id);
  }
  const matched=await page.locator('#matched').innerText();
  if(matched!=='1')throw new Error('Shopify payout-to-bank upload failed; matched '+matched);
