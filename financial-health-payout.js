@@ -9,12 +9,13 @@ function inspect(text){
  const csv=CavryonFinance.csvRows(text),headers=csv.headers;
  const has=k=>headers.includes(k);
  const date=dateAliases.find(has)||null;
- const amount=netAliases.find(has)||null;
+ const isPayoutSummary=has('payoutdate')&&has('total')&&has('charges')&&has('fees')&&has('refunds');
+ const amount=isPayoutSummary?'total':(netAliases.find(has)||null);
  const isTransactionLevel=has('transactiondate')||has('order')||(has('type')&&has('fee')&&has('net'));
- const payoutId=['payoutid','payoutidentifier'].find(has)||null;
+ const payoutId=['payoutid','payoutidentifier','bankreference'].find(has)||null;
  const status=['payoutstatus','status'].find(has)||null;
  const currency=['currency','payoutcurrency'].find(has)||null;
- return {headers,rows:csv.rows,date,amount,payoutId,status,currency,isTransactionLevel,
+ return {headers,rows:csv.rows,date,amount,payoutId,status,currency,isTransactionLevel,isPayoutSummary,
   candidates:headers.filter(h=>!excluded.test(h)&&h!==date&&!/date|time|status|type|description/.test(h)),
   needsMapping:!date||!amount};
 }
@@ -27,8 +28,10 @@ function parse(text,options={}){
   throw Error('This column is not a reliable net payout amount. Select an actual payout/Net field.');
  if(info.isTransactionLevel&&dateKey==='date'&&info.headers.includes('transactiondate'))
   throw Error('Transaction-level export requires payout date, not transaction date.');
- const grouped=new Map();let rejected=0,skipped=0;
+ if(info.isPayoutSummary&&amountKey!=='total')throw Error('This Shopify Payouts export uses Total as the net amount transferred to the bank.');
+ const grouped=new Map();let rejected=0,skipped=0,nonpositive=0,rowNumber=0;
  for(const row of info.rows){
+  rowNumber++;
   if(info.status){
     const v=normalize(row[info.status]);
     if(v&&['pending','scheduled','intransit','failed','cancelled','canceled','reversed'].includes(v)){skipped++;continue;}
@@ -39,7 +42,10 @@ function parse(text,options={}){
   const currency=info.currency?String(row[info.currency]||'').trim().toUpperCase():'';
   if(currency&&currency!=='USD')throw Error('Non-USD payouts require currency conversion before comparison with a USD bank statement.');
   if(info.isTransactionLevel&&info.payoutId&&!payoutId)throw Error('Some transaction rows lack a payout ID; cannot group them reliably.');
-  const key=info.isTransactionLevel?(payoutId||day)+'|'+(currency||'USD')+(!payoutId?'|'+day:''):day+'|'+(payoutId||'')+'|'+(currency||'USD');
+  if(!info.isTransactionLevel&&value<=0){nonpositive++;continue;}
+  // A payout-summary export is one row PER payout, even if the date repeats.
+  // Group only transaction-level exports; same-date payouts must never be added together.
+  const key=info.isTransactionLevel?(payoutId||day)+'|'+(currency||'USD')+(!payoutId?'|'+day:''):'row-'+rowNumber;
   const prior=grouped.get(key);
   if(prior&&prior.day!==day)throw Error('Payout ID has conflicting payout dates.');
   const cents=Math.round(value*100);
@@ -48,7 +54,7 @@ function parse(text,options={}){
  }
  const entries=[...grouped.values()].filter(x=>x.cents>0).map(x=>({date:x.date,day:x.day,amount:x.cents/100,payoutId:x.payoutId,description:x.description}));
  if(!entries.length)throw Error('No valid positive payout records found. Check the payout status, date, and net amount columns.');
- return {entries,rejected,skipped,metadata:{dateColumn:dateKey,amountColumn:amountKey,transactionLevel:info.isTransactionLevel,groupedRows:info.rows.length,groupedPayouts:entries.length,grouping:info.isTransactionLevel?(info.payoutId?'payout ID':'payout date (may combine multiple payouts on one day)'):'one row per payout',needsReview:info.isTransactionLevel&&!info.payoutId}};
+ return {entries,rejected,skipped,nonpositive,metadata:{dateColumn:dateKey,amountColumn:amountKey,transactionLevel:info.isTransactionLevel,groupedRows:info.rows.length,groupedPayouts:entries.length,grouping:info.isTransactionLevel?(info.payoutId?'payout ID':'payout date (may combine multiple payouts on one day)'):'one row per payout (same-day payouts remain separate)',needsReview:info.isTransactionLevel&&!info.payoutId}};
 }
 return {inspect,parse};
 });
