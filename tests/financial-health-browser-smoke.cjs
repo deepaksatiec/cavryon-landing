@@ -107,6 +107,7 @@ const { chromium } = require('playwright');
  await mercuryChooser.setFiles({name:'verified-mercury.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 synthetic')});
  await page.waitForFunction(()=>document.getElementById('bankValidation').textContent.includes('MERCURY VERIFIED'));
  if((await page.locator('#pdfReview').isVisible()))throw new Error('Fully verified Mercury PDF still requires a manual confirm action');
+ await page.waitForFunction(()=>document.getElementById('bankPdfResult').textContent.includes('verified month(s) imported'));
  if(!(await page.locator('#bankPdfResult').innerText()).includes('verified month(s) imported'))
   throw new Error('Mercury auto-import message is missing');
  if(!(await page.locator('#bankLoaded').innerText()).includes('Mercury: 1 verified month(s)'))
