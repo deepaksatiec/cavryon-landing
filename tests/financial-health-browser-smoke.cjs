@@ -105,10 +105,12 @@ const { chromium } = require('playwright');
   page.waitForEvent('filechooser'),page.locator('label[for="bankPdf"].upload-trigger').click()
  ]);
  await mercuryChooser.setFiles({name:'verified-mercury.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 synthetic')});
- await page.waitForFunction(()=>document.getElementById('pdfReview').hidden===false);
- if(!(await page.locator('#pdfStatus').innerText()).includes('reconciled'))
-  throw new Error('Mercury preview totals failed reconciliation: '+await page.locator('#pdfStatus').innerText());
- await page.locator('#confirmPdf').click();
+ await page.waitForFunction(()=>document.getElementById('bankValidation').textContent.includes('MERCURY VERIFIED'));
+ if((await page.locator('#pdfReview').isVisible()))throw new Error('Fully verified Mercury PDF still requires a manual confirm action');
+ if(!(await page.locator('#bankPdfResult').innerText()).includes('verified and imported'))
+  throw new Error('Mercury auto-import message is missing');
+ if(!(await page.locator('#bankLoaded').innerText()).includes('Mercury: verified'))
+  throw new Error('Mercury source status did not update');
  if(!(await page.locator('#bankValidation').innerText()).includes('MERCURY VERIFIED'))
   throw new Error('Mercury verification result missing from dashboard');
  if((await page.locator('#cash').innerText())!=='$110.00')
