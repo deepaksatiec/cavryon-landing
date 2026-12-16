@@ -110,3 +110,22 @@ test('Shopify refund amounts stay separate from order sales',()=>{
  assert.equal(rows.entries[0].refundedAmount,20);
  assert.equal(F.total({shopify:rows.entries},'shopify',['2026-11']),160);
 });
+
+test('bank cash flow exposes deposits withdrawals and net in cents',()=>{
+ const bank=[
+  {date:'2026-11',amount:3675.65},{date:'2026-11',amount:1301.88},
+  {date:'2026-11',amount:7500},{date:'2026-11',amount:-13334.50}
+ ];
+ const rows=F.bankCashByMonth(bank,['2026-10','2026-11','2026-12']);
+ assert.equal(rows[0].available,false);
+ assert.equal(rows[0].transactions,0);
+ assert.deepEqual(rows[1],{month:'2026-11',available:true,transactions:4,deposits:12477.53,withdrawals:-13334.5,net:-856.97});
+ assert.equal(rows[2].available,false);
+});
+test('bank cash flow distinguishes observed zero net from a missing month',()=>{
+ const bank=[{date:'2026-11',amount:100},{date:'2026-11',amount:-100}];
+ const rows=F.bankCashByMonth(bank,['2026-10','2026-11']);
+ assert.equal(rows[0].available,false);
+ assert.equal(rows[1].available,true);
+ assert.equal(rows[1].net,0);
+});
