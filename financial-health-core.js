@@ -130,6 +130,12 @@ function monthsFor(sources){
  const [y,m]=base.split('-').map(Number);
  return Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(y,m-6+i,1));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');});
 }
+// Each dataset owns its reporting window. A newer Shopify order must not
+// shift the Mercury chart away from an imported bank statement month.
+function monthsForSource(sources,type){
+ const rows=(sources[type]||[]).filter(r=>/^\d{4}-\d{2}$/.test(r.date||''));
+ return rows.length?monthsFor({[type]:rows}):[];
+}
 function total(sources,type,ms){
  return (sources[type]||[]).filter(x=>ms.includes(x.date)).reduce((s,x)=>s+x.amount,0);
 }
@@ -156,5 +162,5 @@ function forecast({opening,receipts,payments,commitment,due}){
  });
  return {weeks,closing:cash,lowest};
 }
-return {csvRows,parseSource,amount,month,isoDay,reconcilePayouts,monthsFor,total,bankCashByMonth,forecast};
+return {csvRows,parseSource,amount,month,isoDay,reconcilePayouts,monthsFor,monthsForSource,total,bankCashByMonth,forecast};
 });
