@@ -124,7 +124,7 @@ const { chromium } = require('playwright');
   throw new Error('Verified Mercury withdrawal chart total incorrect');
  if((await page.locator('#bankClosing').innerText())!=='$110.00')
   throw new Error('Verified Mercury closing balance card incorrect');
- if(!(await page.locator('#bankCashNote').innerText()).includes('Verified Mercury statement'))
+ if(!(await page.locator('#bankCashNote').innerText()).includes('Displayed 1 verified Mercury month'))
   throw new Error('Bank cash chart verification status missing');
 
  // Upload multiple statements at once: Nov duplicate and Dec new.
@@ -169,6 +169,16 @@ const { chromium } = require('playwright');
    throw new Error('Most recent verified closing balance not displayed');
  if((await page.locator('#bankCashChart .bank-month:not(.missing)').count())!==2)
    throw new Error('Expected two distinct observed Mercury months');
+ // Bank chart must follow bank dates, even when the Shopify feed runs later.
+ await page.locator('#shopify').setInputFiles({
+  name:'december-orders.csv',mimeType:'text/csv',
+  buffer:Buffer.from('created_at,total_price\n2026-12-14,500.00')
+ });
+ await page.waitForFunction(()=>document.getElementById('sales').textContent.includes('$500'));
+ const bankMonths=await page.locator('#bankCashChart .bank-month-title').allInnerTexts();
+ if(bankMonths.at(-1)!=='2026-12')throw new Error('Latest bank month was not December after verified December import');
+ if(!(await page.locator('#bankValidation').innerText()).includes('2026-11 to 2026-12'))
+  throw new Error('Bank verification period label is not aligned to imported bank months');
  if(errors.length)throw new Error('Browser page errors: '+errors.join(' | '));
  await browser.close();
  console.log('Financial Health browser smoke: CSV uploads, PDF review, and calculations PASS');
