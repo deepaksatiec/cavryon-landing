@@ -31,3 +31,28 @@ test('reject unreconciled and multi-month PDF records',()=>{
  assert.throws(()=>B.validatedStatement({validated:false,transactions:[{date:'2026-11'}]},'bad.pdf'),/not reconciled/);
  assert.throws(()=>B.validatedStatement({validated:true,transactions:[{date:'2026-11'},{date:'2026-12'}],summary:{closing:10},actual:{deposits:0,withdrawals:0},dailyBalances:[]},'mixed.pdf'),/one distinct/);
 });
+
+test('adjacent statements must carry closing balance into next opening balance',()=>{
+ const july=item('2026-07','2026-07-31',110,-30,100);
+ const august=item('2026-08','2026-08-31',20,-5,180);
+ const valid=B.continuity([august,july]);
+ assert.equal(valid.passed,true);
+ assert.equal(valid.matched.length,1);
+ assert.equal(valid.issues.length,0);
+});
+test('warn if both statements reconcile alone but balances disagree across months',()=>{
+ const july=item('2026-07','2026-07-31',110,-30,100);
+ const august=item('2026-08','2026-08-31',20,-5,300);
+ const result=B.continuity([july,august]);
+ assert.equal(result.passed,false);
+ assert.equal(result.issues[0].type,'balance-mismatch');
+ assert.equal(result.issues[0].previousClose,180);
+ assert.equal(result.issues[0].currentOpen,300);
+});
+test('missing intermediary statement reports a gap and not a balance failure',()=>{
+ const july=item('2026-07','2026-07-31',110,-30,100);
+ const september=item('2026-09','2026-09-30',20,-5,180);
+ const result=B.continuity([july,september]);
+ assert.equal(result.passed,false);
+ assert.equal(result.issues[0].type,'missing-month');
+});
