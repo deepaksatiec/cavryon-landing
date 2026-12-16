@@ -133,6 +133,17 @@ function monthsFor(sources){
 function total(sources,type,ms){
  return (sources[type]||[]).filter(x=>ms.includes(x.date)).reduce((s,x)=>s+x.amount,0);
 }
+// Bank deposits and withdrawals are cash movements, not revenue/expenses.
+// Summing integer cents avoids floating point drift.
+function bankCashByMonth(entries,months){
+ if(!Array.isArray(entries)||!Array.isArray(months))throw new Error('Expected bank records and month labels.');
+ return months.map(month=>{
+  const rows=entries.filter(x=>x.date===month&&Number.isFinite(x.amount));
+  const depositsCents=rows.filter(x=>x.amount>0).reduce((n,x)=>n+Math.round(x.amount*100),0);
+  const withdrawalsCents=rows.filter(x=>x.amount<0).reduce((n,x)=>n+Math.round(x.amount*100),0);
+  return {month,available:rows.length>0,transactions:rows.length,deposits:depositsCents/100,withdrawals:withdrawalsCents/100,net:(depositsCents+withdrawalsCents)/100};
+ });
+}
 function forecast({opening,receipts,payments,commitment,due}){
  const fields=[opening,receipts,payments,commitment,due];
  if(fields.some(x=>!Number.isFinite(Number(x))))throw new Error('All forecast inputs must be valid numbers.');
@@ -145,5 +156,5 @@ function forecast({opening,receipts,payments,commitment,due}){
  });
  return {weeks,closing:cash,lowest};
 }
-return {csvRows,parseSource,amount,month,isoDay,reconcilePayouts,monthsFor,total,forecast};
+return {csvRows,parseSource,amount,month,isoDay,reconcilePayouts,monthsFor,total,bankCashByMonth,forecast};
 });
