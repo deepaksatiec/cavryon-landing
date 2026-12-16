@@ -107,9 +107,9 @@ const { chromium } = require('playwright');
  await mercuryChooser.setFiles({name:'verified-mercury.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 synthetic')});
  await page.waitForFunction(()=>document.getElementById('bankValidation').textContent.includes('MERCURY VERIFIED'));
  if((await page.locator('#pdfReview').isVisible()))throw new Error('Fully verified Mercury PDF still requires a manual confirm action');
- if(!(await page.locator('#bankPdfResult').innerText()).includes('verified and imported'))
+ if(!(await page.locator('#bankPdfResult').innerText()).includes('verified month(s) imported'))
   throw new Error('Mercury auto-import message is missing');
- if(!(await page.locator('#bankLoaded').innerText()).includes('Mercury: verified'))
+ if(!(await page.locator('#bankLoaded').innerText()).includes('Mercury: 1 verified month(s)'))
   throw new Error('Mercury source status did not update');
  if(!(await page.locator('#bankValidation').innerText()).includes('MERCURY VERIFIED'))
   throw new Error('Mercury verification result missing from dashboard');
@@ -126,6 +126,48 @@ const { chromium } = require('playwright');
  if(!(await page.locator('#bankCashNote').innerText()).includes('Verified Mercury statement'))
   throw new Error('Bank cash chart verification status missing');
 
+ // Upload multiple statements at once: Nov duplicate and Dec new.
+ await page.evaluate(()=>{
+   window.pdfjsLib.getDocument=({data})=>{
+     const isNov=new TextDecoder().decode(data).includes('NOV');
+     const cover=isNov?[
+       'Mercury November 2026 statement','Beginning Balance $100.00',
+       'Total withdrawals −$40.00','Total deposits $50.00','Statement balance $110.00'
+     ]:[
+       'Mercury December 2026 statement','Beginning Balance $110.00',
+       'Total withdrawals −$20.00','Total deposits $100.00','Statement balance $190.00'
+     ];
+     const ledger=isNov?[
+       'Nov 01 Shopify ACH In $50.00 $150.00','Nov 02 Facebook −$40.00 $110.00'
+     ]:[
+       'Dec 01 Shopify ACH In $100.00 $210.00','Dec 02 Facebook −$20.00 $190.00'
+     ];
+     return {promise:Promise.resolve({numPages:2,
+       getPage:async p=>({getTextContent:async()=>({items:(p===1?cover:ledger).map((str,i)=>({
+         str,transform:[1,0,0,1,10,500-i*25]
+       }))})})
+     })};
+   };
+ });
+ const [batchChooser]=await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.locator('label[for="bankPdf"].upload-trigger').click()
+ ]);
+ await batchChooser.setFiles([
+   {name:'november-repeat.pdf',mimeType:'application/pdf',buffer:Buffer.from('NOV TEST')},
+   {name:'december-new.pdf',mimeType:'application/pdf',buffer:Buffer.from('DEC TEST')}
+ ]);
+ await page.waitForFunction(()=>document.getElementById('bankLoaded').textContent.includes('2 verified month(s)'));
+ if(!(await page.locator('#bankBatchReport').innerText()).includes('already loaded'))
+   throw new Error('Duplicate Mercury month was not reported');
+ if((await page.locator('#bankDeposits').innerText())!=='$150.00')
+   throw new Error('Two-month bank deposits not aggregated correctly');
+ if((await page.locator('#bankWithdrawals').innerText())!=='-$60.00')
+   throw new Error('Two-month bank withdrawals not aggregated correctly');
+ if((await page.locator('#bankClosing').innerText())!=='$190.00')
+   throw new Error('Most recent verified closing balance not displayed');
+ if((await page.locator('#bankCashChart .bank-month:not(.missing)').count())!==2)
+   throw new Error('Expected two distinct observed Mercury months');
  if(errors.length)throw new Error('Browser page errors: '+errors.join(' | '));
  await browser.close();
  console.log('Financial Health browser smoke: CSV uploads, PDF review, and calculations PASS');
