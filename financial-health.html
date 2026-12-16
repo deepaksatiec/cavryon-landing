@@ -387,42 +387,40 @@ async function pdfLines(file){
  return lines;
 }
 $('bankPdf').addEventListener('change',async event=>{
- const file=event.target.files[0];event.target.value='';if(!file)return;
+ const files=Array.from(event.target.files||[]);event.target.value='';if(!files.length)return;
  resetPdfReview();
- const filenameYear=file.name.match(/(?:19|20)\d{2}(?=[-_\.])/);
- if(!$('pdfYear').value&&filenameYear)$('pdfYear').value=filenameYear[0];
- if(file.size>8*1024*1024){$('status').textContent='PDF exceeds 8 MB limit.';uploadFeedback('bankPdf','PDF exceeds 8 MB limit.',false);return}
- if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){$('status').textContent='Select a PDF file.';return}
- $('status').textContent='Extracting PDF text in your browser...';uploadFeedback('bankPdf','Reading '+file.name+'…',null);
- try{
-  const lines=await pdfLines(file),year=Number($('pdfYear').value);
-  const mercury=CavryonMercury.extract(lines);
-  pendingMercury=mercury;
-  const candidates=mercury?mercury.transactions.map(t=>({...t,amount:t.amount,warning:mercury.validated?'Matched to statement totals; verify transaction details.':'Bank statement reconciliation mismatch; review every transaction.'})):CavryonPdf.extractBankCandidates(lines,{statementYear:year,unsignedMeansInflow:$('pdfUnsignedPositive').checked});
-  if(!lines.length){$('status').textContent='No selectable PDF text found. This statement may be scanned; use CSV or obtain a text-based PDF. No transactions imported.';uploadFeedback('bankPdf','No selectable PDF text in '+file.name+'.',false);return}
-  if(mercury?.validated){
-    // Fully reconciled Mercury statements are safe to show immediately:
-    // header totals + all reported daily balances were validated in cents.
-    firstRealUpload();
-    sources.bank=mercury.transactions.map(t=>({date:t.date,day:t.day,description:t.description,amount:t.amount,source:'mercury-statement'}));
-    bankVerification={...CavryonMercury.validateReviewed(sources.bank,mercury),asOf:mercury.transactions.at(-1)?.day||'statement close'};
-    if(!bankVerification.validated)throw Error('Mercury post-import reconciliation failed; nothing was accepted.');
-    $('balance').value=String(bankVerification.closing);
-    balanceOrigin='statement';
-    resetPdfReview();render();
-    uploadFeedback('bankPdf','✓ '+file.name+' — '+sources.bank.length+' transactions verified and imported.',true);
-    $('status').textContent='✓ Mercury statement imported automatically: '+sources.bank.length+' transactions, deposits '+fmtExact(bankVerification.deposits)+', withdrawals '+fmtExact(bankVerification.withdrawals)+', closing balance '+fmtExact(bankVerification.closing)+'. Scroll to Mercury cash flow below the Shopify chart.';
-    $('bankCashSection').scrollIntoView({behavior:'smooth',block:'start'});
-    return;
-  }
-  pdfRowView(candidates,lines);
-  if(mercury){$('pdfStatus').textContent=mercury.validated?'✓ Mercury extraction reconciled '+mercury.transactions.length+' transactions to statement totals and daily balances. Review and confirm to import.':'⚠ Mercury statement not reconciled: '+mercury.transactions.length+' rows, deposits '+fmt(mercury.actual.deposits)+', withdrawals '+fmt(mercury.actual.withdrawals)+'. Expected deposits '+fmt(mercury.summary.deposits)+', withdrawals '+fmt(mercury.summary.withdrawals)+'. Correct missing rows before confirming.';}
-  if(!candidates.length){
-   $('pdfStatus').textContent='The PDF has selectable text, but no transaction rows matched the supported layouts. Inspect the extracted text below and add transactions manually if appropriate. No data imported.';
-   uploadFeedback('bankPdf',file.name+' — text extracted; manual review needed',false);
-  }else uploadFeedback('bankPdf',file.name+' — '+candidates.length+' candidate rows; review below.',true);
-  $('status').textContent='PDF text extracted locally. Nothing will be imported until you confirm reviewed transactions.';
- }catch(error){$('status').textContent='PDF import not completed: '+error.message;uploadFeedback('bankPdf',error.message,false)}
+ if(files.length>12){uploadFeedback('bankPdf','Select up to 12 Mercury PDFs per batch.',false);return}
+ $('status').textContent='Reading '+files.length+' PDF statement(s) locally…';
+ uploadFeedback('bankPdf','Reading '+files.length+' PDF statement(s)…',null);
+ const verified=[],rejected=[];
+ for(const file of files){
+  if(file.size>8*1024*1024){rejected.push({filename:file.name,reason:'File exceeds 8 MB'});continue}
+  if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){rejected.push({filename:file.name,reason:'Not a PDF'});continue}
+  try{
+   const lines=await pdfLines(file);
+   const mercury=CavryonMercury.extract(lines);
+   if(mercury?.validated){verified.push(CavryonBankBatch.validatedStatement(mercury,file.name));continue}
+   if(files.length>1){rejected.push({filename:file.name,reason:mercury?'Mercury PDF failed reconciliation':'Unsupported/scanned statement. Upload separately for review.'});continue}
+   if(!lines.length){rejected.push({filename:file.name,reason:'No selectable text'});continue}
+   const yearHint=file.name.match(/(?:19|20)\d{2}/);
+   if(!$('pdfYear').value&&yearHint)$('pdfYear').value=yearHint[0];
+   const candidates=mercury?mercury.transactions.map(t=>({...t,warning:'Unreconciled statement; verify all rows.'})):CavryonPdf.extractBankCandidates(lines,{statementYear:Number($('pdfYear').value),unsignedMeansInflow:$('pdfUnsignedPositive').checked});
+   pendingMercury=mercury;
+   pdfRowView(candidates,lines);
+   $('pdfStatus').textContent='Statement did not reconcile. Review the selected transaction rows against the original PDF.';
+  }catch(err){rejected.push({filename:file.name,reason:err.message})}
+ }
+ const batch=CavryonBankBatch.merge(mercuryStatements,verified);
+ const accepted=verified.filter(x=>batch.added.includes(x.month));
+ const failed=rejected.concat(batch.rejected);
+ if(accepted.length){
+  mergeMercuryStatements(accepted);
+  $('status').textContent='Imported '+accepted.length+' verified Mercury month(s). '+failed.length+' file(s) skipped; see results below.';
+  $('bankCashSection').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ showBankBatchReport(accepted,failed);
+ uploadFeedback('bankPdf',accepted.length+' verified month(s) imported; '+failed.length+' skipped',failed.length===0&&accepted.length>0);
+ if(!accepted.length&&!pendingMercury)$('status').textContent='No new verified Mercury months imported: '+failed.map(x=>x.filename+': '+x.reason).join(' · ');
 });
 $('confirmPdf').addEventListener('click',()=>{
  try{
