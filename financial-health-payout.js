@@ -2,8 +2,8 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.CavryonPayout=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-const dateAliases=['payoutdate','payoutissuedat','issuedat','paidat','settlementdate','depositdate','date'];
-const netAliases=['netpayoutamount','payoutnetamount','payoutnet','netamount','netpayout','net','payoutamount','totalpayout','payouttotal','amount'];
+const dateAliases=['payoutdate','payoutissuedat','payoutprocessedat','issuedat','paidat','settlementdate','depositdate','date'];
+const netAliases=['netpayoutamount','payoutnetamount','payoutnet','netamount','netpayout','netdepositamount','netdeposit','nettotal','totalnetamount','net','payoutamount','totalpayout','payouttotal','amountpaid','amountusd','amount'];
 const excluded=/gross|sale|order|tax|fee|refund|presentment|currency|balance|adjustment|charge|count|id|totalprice/;
 function inspect(text){
  const csv=CavryonFinance.csvRows(text),headers=csv.headers;
