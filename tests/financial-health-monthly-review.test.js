@@ -82,3 +82,10 @@ test('a wire-like entry is not implicitly certified as inventory expense',()=>{
  assert.equal(r.evidence.supplier.total,49.99);
  assert.match(r.findings.find(f=>f.key==='supplier').detail,/may be inventory, fees or other cash transfers/);
 });
+
+test('evidence decision identity stays fixed if an earlier bank month is inserted',()=>{
+ const nov={date:'2026-11',day:'2026-11-11',amount:-25.05,description:'Facebook Ads card',page:2};
+ const before=R.evidence({month:'2026-11',bank:[nov]}).marketing.rows[0].id;
+ const after=R.evidence({month:'2026-11',bank:[{date:'2026-06',day:'2026-06-01',amount:15,description:'Deposit'},nov]}).marketing.rows[0].id;
+ assert.equal(before,after);
+});
