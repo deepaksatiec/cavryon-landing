@@ -128,7 +128,7 @@ const { chromium } = require('playwright');
  const signed=await page.locator('#pdfRows tr:first-child input[type=number]').inputValue();
  if(signed!=='-42')throw new Error('Amount choice did not populate the signed amount');
  await page.locator('#confirmPdf').click();
- if(!(await page.locator('#status').innerText()).includes('Imported 1'))throw new Error('PDF review confirmation failed');
+ if(!(await page.locator('#status').innerText()).includes('Imported 1'))throw new Error('PDF review confirmation failed: '+await page.locator('#pdfStatus').innerText()+'; status='+await page.locator('#status').innerText()+'; errors='+errors.join(' | '));
  // Verify a complete two-page Mercury statement through the actual PDF review UI.
  await page.evaluate(()=>{
   const cover=['Mercury November 2026 statement','Beginning Balance $100.00',
