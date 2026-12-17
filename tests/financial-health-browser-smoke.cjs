@@ -62,6 +62,17 @@ const { chromium } = require('playwright');
  }
  const matched=await page.locator('#matched').innerText();
  if(matched!=='1')throw new Error('Shopify payout-to-bank upload failed; matched '+matched);
+ if(!(await page.locator('#monthlyReview').isVisible()))throw new Error('Monthly review panel is hidden');
+ const months=await page.locator('#reviewMonth option').allTextContents();
+ if(!months.includes('2026-12'))throw new Error('Uploaded month missing from review picker');
+ await page.locator('#reviewMonth').selectOption('2026-12');
+ if(!(await page.locator('#reviewSourceStatus').innerText()).includes('Review 2026-12'))
+  throw new Error('Monthly review date did not update');
+ if(!(await page.locator('#reviewMetrics').innerText()).includes('Net bank cash movement'))
+  throw new Error('Monthly review cash metric missing');
+ if(!(await page.locator('#reviewFindings').innerText()).includes('Next action:'))
+  throw new Error('Monthly review lacks actionable findings');
+
  if(!(await page.locator('#reconWorkbench').isVisible()))throw new Error('Detailed reconciliation workbench not visible');
  if((await page.locator('#reconRows tr').count())!==1)throw new Error('Workbench did not show the matched payout row');
  if(!(await page.locator('#reconRows').innerText()).includes('Matched'))throw new Error('Match evidence missing from workbench');
