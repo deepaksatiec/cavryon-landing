@@ -844,7 +844,7 @@ $('confirmPdf').addEventListener('click',()=>{
   }
   resetPdfReview();render();uploadFeedback('bankPdf',verified?.validated?'✓ Bank PDF verified: '+clean.length+' transactions':'Bank PDF uploaded but NOT reconciled',verified?.validated===true);
   $('status').textContent='Imported '+clean.length+' bank transactions. '+(verified?.validated?'Statement totals and daily balances VERIFIED.':'Bank statement NOT VERIFIED. Review source totals before relying on the figures.');
- }catch(error){$('pdfStatus').textContent=error.message}
+ }catch(error){console.error('PDF import error:',error);$('pdfStatus').textContent=error.message}
 });
 $('cancelPdf').addEventListener('click',()=>{resetPdfReview();$('status').textContent='PDF import canceled; no PDF transactions were imported.'});
 for(const x of ['bank','shopify','meta','payouts'])$(x).addEventListener('change',async e=>{
