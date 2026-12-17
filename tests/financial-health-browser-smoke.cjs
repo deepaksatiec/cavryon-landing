@@ -171,7 +171,16 @@ const { chromium } = require('playwright');
  await page.locator('#reviewMonth').selectOption('2026-11');
  const marketing=page.locator('#reviewFindings .review-finding').filter({hasText:'Review Facebook-labeled bank charges'});
  if((await marketing.count())!==1)throw new Error('Facebook finding was not rendered');
- await marketing.locator('details summary').click();
+ const openCase=marketing.getByRole('button',{name:/Open investigation/});
+ await openCase.click();
+ if(!(await marketing.locator('.review-case-panel').isVisible()))
+  throw new Error('Clicking a financial finding did not open its investigation');
+ if(!(await marketing.locator('details.review-evidence').evaluate(e=>e.open)))
+  throw new Error('Investigation failed to open original transaction evidence');
+ await marketing.locator('.review-case-panel').getByRole('button',{name:'Close investigation'}).click();
+ if(!(await marketing.locator('.case-feedback').innerText()).includes('Assign an owner'))
+  throw new Error('Investigation closed without an assigned owner');
+
  if((await marketing.locator('tbody tr').count())!==1)
   throw new Error('Expected original Facebook transaction behind monthly finding');
  if(!(await marketing.locator('tbody tr').innerText()).includes('-$40.00'))
@@ -180,6 +189,14 @@ const { chromium } = require('playwright');
  await marketing.locator('tbody input[type=text]').fill('Check Meta invoice');
  await marketing.locator('tbody input[type=text]').press('Tab');
  await marketing.locator('tbody input[type=checkbox]').check();
+ await marketing.locator('input[aria-label^="Investigation owner"]').fill('Mayrake Founder');
+ await marketing.locator('textarea[aria-label^="Resolution and supporting evidence"]').fill('Meta billing invoice reviewed; draft classification only');
+ await marketing.locator('.review-case-panel').getByRole('button',{name:'Mark in review'}).click();
+ await marketing.locator('.review-case-panel').getByRole('button',{name:'Close investigation'}).click();
+ if(!(await marketing.locator('.review-case-status').innerText()).includes('closed'))
+  throw new Error('Reviewed evidence did not permit session-only investigation closure');
+ if(!(await marketing.locator('.case-history').innerText()).includes('in-review → closed'))
+  throw new Error('Investigation status decision history missing');
  if(!(await marketing.locator('.review-evidence-summary').innerText()).includes('1 reviewed this session'))
   throw new Error('Reviewed evidence count did not update');
  if((await page.locator('#bankWithdrawals').innerText())!=='-$40.00')
