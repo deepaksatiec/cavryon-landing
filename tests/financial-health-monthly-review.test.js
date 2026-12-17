@@ -41,7 +41,7 @@ test('missing sources are not converted into zero or verified cash',()=>{
 test('unknown bank classification is not represented as accounting expense',()=>{
  const r=R.build({...base,bank:[{date:'2026-11',day:'2026-11-04',description:'Transfer to owner',amount:-500}]});
  assert.equal(r.bank.withdrawals,-500);
- assert.equal(r.findings.some(x=>x.key==='marketing'),false);
+ assert.equal(r.findings.find(x=>x.key==='marketing').status,'missing');
  assert.equal(r.findings.some(x=>x.key==='supplier'),false);
 });
 test('month filter excludes activity from other months and only uses matching statement',()=>{
