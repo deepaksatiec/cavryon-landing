@@ -167,6 +167,23 @@ const { chromium } = require('playwright');
  if(!(await page.locator('#bankCashNote').innerText()).includes('Displayed 1 verified Mercury month'))
   throw new Error('Bank cash chart verification status missing');
 
+ // Source evidence must show the original Mercury Facebook debit and support draft review.
+ await page.locator('#reviewMonth').selectOption('2026-11');
+ const marketing=page.locator('#reviewFindings .review-finding').filter({hasText:'Review Facebook-labeled bank charges'});
+ if((await marketing.count())!==1)throw new Error('Facebook finding was not rendered');
+ await marketing.locator('details summary').click();
+ if((await marketing.locator('tbody tr').count())!==1)
+  throw new Error('Expected original Facebook transaction behind monthly finding');
+ if(!(await marketing.locator('tbody tr').innerText()).includes('-$40.00'))
+  throw new Error('Source bank debit amount missing from evidence');
+ await marketing.locator('tbody select').selectOption('Advertising charge — confirm invoice');
+ await marketing.locator('tbody input[type=text]').fill('Check Meta invoice');
+ await marketing.locator('tbody input[type=text]').press('Tab');
+ await marketing.locator('tbody input[type=checkbox]').check();
+ if(!(await marketing.locator('.review-evidence-summary').innerText()).includes('1 reviewed this session'))
+  throw new Error('Reviewed evidence count did not update');
+ if((await page.locator('#bankWithdrawals').innerText())!=='-$40.00')
+  throw new Error('Review classification mutated the bank total');
  // Upload multiple statements at once: Nov duplicate and Dec new.
  await page.evaluate(()=>{
    window.pdfjsLib.getDocument=({data})=>{
