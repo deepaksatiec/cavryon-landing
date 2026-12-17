@@ -14,11 +14,19 @@ function evidence(input){
  const bank=input.bank||[];
  const result={};
  for(const [key,rule] of Object.entries(evidenceRules)){
+  const occurrences=new Map();
   const transactions=bank.map((row,index)=>({...row,index})).filter(row=>
     row.date===month&&Number.isFinite(row.amount)&&row.amount<0&&rule.regex.test(row.description||''))
-    .map(row=>({id:month+'-'+key+'-'+row.index,month,date:row.day||row.date,amount:row.amount,
-      description:String(row.description||''),page:Number.isFinite(row.page)?row.page:null,
-      source:row.source||'bank-import',sourceIndex:row.index,suggested:rule.suggested}));
+    .map(row=>{
+      const identity=[row.day||row.date,Math.round(row.amount*100),String(row.description||''),Number.isFinite(row.page)?row.page:''].join('|');
+      const ordinal=occurrences.get(identity)||0;
+      occurrences.set(identity,ordinal+1);
+      // Stable across adding or removing *other* bank months; never use array index as identity.
+      const id=month+'-'+key+'-'+encodeURIComponent(identity)+'-'+ordinal;
+      return {id,month,date:row.day||row.date,amount:row.amount,
+        description:String(row.description||''),page:Number.isFinite(row.page)?row.page:null,
+        source:row.source||'bank-import',sourceIndex:row.index,suggested:rule.suggested};
+    });
   result[key]={label:rule.label,rows:transactions,count:transactions.length,
     total:asMoney(transactions.reduce((n,x)=>n-cents(x.amount),0))};
  }
