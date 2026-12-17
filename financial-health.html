@@ -605,7 +605,7 @@ function renderMonthlyReview(){
   card.appendChild(status);card.appendChild(heading);card.appendChild(detail);card.appendChild(next);
   const proof=report.evidence?.[item.key];
   if(proof?.rows?.length){
-   appendInvestigation(card,item.key,proof.rows);
+   appendInvestigation(card,item.key,proof);
    appendEvidenceToFinding(card,item.key,proof.rows);
   }
   findings.appendChild(card);
@@ -844,7 +844,7 @@ $('confirmPdf').addEventListener('click',()=>{
   }
   resetPdfReview();render();uploadFeedback('bankPdf',verified?.validated?'✓ Bank PDF verified: '+clean.length+' transactions':'Bank PDF uploaded but NOT reconciled',verified?.validated===true);
   $('status').textContent='Imported '+clean.length+' bank transactions. '+(verified?.validated?'Statement totals and daily balances VERIFIED.':'Bank statement NOT VERIFIED. Review source totals before relying on the figures.');
- }catch(error){console.error('PDF import error:',error);$('pdfStatus').textContent=error.message}
+ }catch(error){$('pdfStatus').textContent=error.message}
 });
 $('cancelPdf').addEventListener('click',()=>{resetPdfReview();$('status').textContent='PDF import canceled; no PDF transactions were imported.'});
 for(const x of ['bank','shopify','meta','payouts'])$(x).addEventListener('change',async e=>{
