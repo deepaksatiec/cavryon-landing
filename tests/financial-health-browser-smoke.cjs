@@ -201,6 +201,22 @@ const { chromium } = require('playwright');
   throw new Error('Reviewed evidence count did not update');
  if((await page.locator('#bankWithdrawals').innerText())!=='-$40.00')
   throw new Error('Review classification mutated the bank total');
+ // Export a portable review backup and import suggestions without changing bank figures.
+ const [reviewBackup]=await Promise.all([page.waitForEvent('download'),page.locator('#reviewBackupExport').click()]);
+ const fs=require('node:fs');
+ const backup=fs.readFileSync(await reviewBackup.path());
+ if(!backup.toString().includes('cavryon-review-memory'))throw new Error('Review backup export format invalid');
+ await page.locator('#reviewBackupInput').setInputFiles({
+  name:'saved-review.json',mimeType:'application/json',buffer:backup
+ });
+ if(!(await page.locator('#reviewMemoryMessage').innerText()).includes('prior evidence decision(s)'))
+  throw new Error('Backup restore did not load prior evidence suggestions');
+ const restoredFinding=page.locator('#reviewFindings .review-finding').filter({hasText:'Review Facebook-labeled bank charges'});
+ await restoredFinding.locator('details summary').click();
+ if(!(await restoredFinding.locator('.reuse-suggestion').innerText()).includes('Apply as draft'))
+  throw new Error('Restored classification suggestion missing');
+ if((await page.locator('#bankWithdrawals').innerText())!=='-$40.00')
+  throw new Error('Review backup altered original bank transaction totals');
  // Upload multiple statements at once: Nov duplicate and Dec new.
  await page.evaluate(()=>{
    window.pdfjsLib.getDocument=({data})=>{
