@@ -209,8 +209,9 @@ const { chromium } = require('playwright');
  await page.locator('#reviewBackupInput').setInputFiles({
   name:'saved-review.json',mimeType:'application/json',buffer:backup
  });
+ await page.waitForFunction(()=>document.getElementById('reviewMemoryMessage').textContent.includes('Loaded ')||document.getElementById('reviewMemoryMessage').textContent.includes('rejected:'));
  if(!(await page.locator('#reviewMemoryMessage').innerText()).includes('prior evidence decision(s)'))
-  throw new Error('Backup restore did not load prior evidence suggestions');
+  throw new Error('Backup restore did not load prior evidence suggestions: '+await page.locator('#reviewMemoryMessage').innerText());
  const restoredFinding=page.locator('#reviewFindings .review-finding').filter({hasText:'Review Facebook-labeled bank charges'});
  await restoredFinding.locator('details summary').click();
  if(!(await restoredFinding.locator('.reuse-suggestion').innerText()).includes('Apply as draft'))
