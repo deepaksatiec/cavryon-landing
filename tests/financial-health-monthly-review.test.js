@@ -61,3 +61,24 @@ test('exceptions produce investigation action rather than fabricated resolution'
  assert.equal(r.payouts.unresolved,1);
  assert.equal(r.payouts.bankOnly,1);
 });
+
+test('marketing finding can be traced to underlying bank descriptions pages and exact cents',()=>{
+ const r=R.build({...base,bank:[
+  {date:'2026-11',day:'2026-11-01',description:'Facebook ••4460',amount:-7427.80,page:4,source:'mercury-statement'},
+  {date:'2026-11',day:'2026-11-01',description:'Intl. Wire Payment',amount:-4998.54,page:2,source:'mercury-statement'},
+  {date:'2026-11',day:'2026-11-02',description:'Unidentified transfer',amount:-49.99,page:5,source:'mercury-statement'}]
+ });
+ assert.equal(r.evidence.marketing.count,1);
+ assert.equal(r.evidence.marketing.total,7427.8);
+ assert.equal(r.evidence.marketing.rows[0].page,4);
+ assert.equal(r.evidence.marketing.rows[0].description,'Facebook ••4460');
+ assert.equal(r.evidence.supplier.count,1);
+ assert.equal(r.evidence.supplier.total,4998.54);
+ assert.equal(r.evidence.supplier.rows[0].source,'mercury-statement');
+ assert.equal(r.evidence.supplier.rows[0].amount,-4998.54);
+});
+test('a wire-like entry is not implicitly certified as inventory expense',()=>{
+ const r=R.build({...base,bank:[{date:'2026-11',day:'2026-11-02',amount:-49.99,description:'International Wire Payment fee',page:5}]});
+ assert.equal(r.evidence.supplier.total,49.99);
+ assert.match(r.findings.find(f=>f.key==='supplier').detail,/may be inventory, fees or other cash transfers/);
+});
