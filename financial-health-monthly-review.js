@@ -4,6 +4,26 @@
 'use strict';
 const cents=n=>Math.round(Number(n)*100);
 const asMoney=n=>Math.round(n)/100;
+// Extract the exact source rows behind descriptive bank findings.
+const evidenceRules={
+ marketing:{label:'Facebook/Meta-labeled charges',regex:/\b(?:facebook|meta)\b/i,suggested:'Advertising charge — confirm invoice'},
+ supplier:{label:'Wire-like transfers',regex:/\b(?:intl\.?\s*wire|wire payment|international wire)\b/i,suggested:'Supplier/inventory — confirm invoice'}
+};
+function evidence(input){
+ const month=input.month;
+ const bank=input.bank||[];
+ const result={};
+ for(const [key,rule] of Object.entries(evidenceRules)){
+  const transactions=bank.map((row,index)=>({...row,index})).filter(row=>
+    row.date===month&&Number.isFinite(row.amount)&&row.amount<0&&rule.regex.test(row.description||''))
+    .map(row=>({id:month+'-'+key+'-'+row.index,month,date:row.day||row.date,amount:row.amount,
+      description:String(row.description||''),page:Number.isFinite(row.page)?row.page:null,
+      source:row.source||'bank-import',sourceIndex:row.index,suggested:rule.suggested}));
+  result[key]={label:rule.label,rows:transactions,count:transactions.length,
+    total:asMoney(transactions.reduce((n,x)=>n-cents(x.amount),0))};
+ }
+ return result;
+}
 function build(input){
  const month=input.month;
  if(!/^\d{4}-\d{2}$/.test(month||''))throw Error('Select a valid reporting month');
@@ -16,10 +36,9 @@ function build(input){
  const deposits=sum(bank.filter(x=>x.amount>0)),withdrawals=sum(bank.filter(x=>x.amount<0));
  const net=asMoney(cents(deposits)+cents(withdrawals)),orderTotal=sum(shopify);
  const refundTotal=asMoney(shopify.reduce((n,x)=>n+cents(x.refundedAmount||0),0));
- const facebook=bank.filter(x=>x.amount<0&&/\b(?:facebook|meta)\b/i.test(x.description||''));
- const facebookAmount=asMoney(-facebook.reduce((n,x)=>n+cents(x.amount),0));
- const wires=bank.filter(x=>x.amount<0&&/\b(?:intl\.?\s*wire|wire payment|international wire)\b/i.test(x.description||''));
- const wireAmount=asMoney(-wires.reduce((n,x)=>n+cents(x.amount),0));
+ const findingsEvidence=evidence(input);
+ const facebook=findingsEvidence.marketing.rows,facebookAmount=findingsEvidence.marketing.total;
+ const wires=findingsEvidence.supplier.rows,wireAmount=findingsEvidence.supplier.total;
  const items=(input.reconciliation||[]).filter(x=>x.month===month&&x.status!=='bank-only');
  const matched=items.filter(x=>x.status==='matched');
  const unresolved=items.filter(x=>x.status!=='matched');
@@ -38,7 +57,7 @@ function build(input){
  return {month,bank:{available:bank.length>0,verified:Boolean(verified),transactions:bank.length,deposits,withdrawals,net,opening:verified?.summary?.opening??null,closing:verified?.summary?.closing??null},
  shopify:{available:shopify.length>0,orderTotal,refundTotal,records:shopify.length},
  meta:{available:meta.length>0,spend:sum(meta)},payouts:{available:payouts.length>0,matched:matched.length,unresolved:unresolved.length,bankOnly:bankOnly.length,matchedAmount:sum(matched.map(x=>({amount:x.payoutAmount})))},
- findings,sourceLabels:{bank:verified?'Mercury statement verified':bank.length?'Bank transactions — not verified':'Not uploaded',shopify:shopify.length?'Shopify orders export':'Not uploaded',meta:meta.length?'Meta export':'Not uploaded'}};
+ findings,evidence:findingsEvidence,sourceLabels:{bank:verified?'Mercury statement verified':bank.length?'Bank transactions — not verified':'Not uploaded',shopify:shopify.length?'Shopify orders export':'Not uploaded',meta:meta.length?'Meta export':'Not uploaded'}};
 }
 function csv(report){
  const pairs=[['month',report.month],['bank_verification',report.sourceLabels.bank],['bank_deposits_usd',report.bank.available?report.bank.deposits:''],['bank_withdrawals_usd',report.bank.available?report.bank.withdrawals:''],['bank_net_usd',report.bank.available?report.bank.net:''],['bank_closing_usd',report.bank.verified?report.bank.closing:''],['shopify_order_total_usd',report.shopify.available?report.shopify.orderTotal:''],['recorded_refunds_usd',report.shopify.available?report.shopify.refundTotal:''],['meta_spend_usd',report.meta.available?report.meta.spend:'']];
@@ -46,5 +65,5 @@ function csv(report){
  const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
  return 'field,value\r\n'+pairs.map(([k,v])=>quote(k)+','+quote(v)).join('\r\n');
 }
-return {build,csv};
+return {build,csv,evidence};
 });
