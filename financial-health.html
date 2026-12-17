@@ -176,6 +176,20 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
 .review-bottom{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px}
 .review-bottom p{flex:1;min-width:220px}
 @media(max-width:760px){.review-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.review-evidence{margin-top:12px;border-top:1px solid #e0e9f5;padding-top:13px}
+.review-evidence summary{cursor:pointer;font-size:13px;font-weight:750;color:#2b5ea5}
+.review-evidence-summary{font-size:12px;color:#546c8e;margin:9px 0}
+.review-evidence table{width:100%;border-collapse:collapse;font-size:12px}
+.review-evidence th,.review-evidence td{border-bottom:1px solid #e3eaf6;text-align:left;padding:9px 8px;vertical-align:top}
+.review-evidence th{color:#506987;font-size:11px}
+.review-evidence td select,.review-evidence td input[type=text]{font-size:12px;padding:8px;border:1px solid #cad8e9;border-radius:7px;max-width:100%;min-width:120px}
+.review-evidence td input[type=checkbox]{width:18px;height:18px}
+.review-evidence td .evidence-desc{font-weight:650;color:#243a5b;overflow-wrap:anywhere}
+.review-evidence td .evidence-source{font-size:11px;color:#667c99;margin-top:4px}
+.review-evidence .table-wrap{overflow-x:auto}
+.review-evidence .table-wrap table{min-width:810px}
+.review-evidence .evidence-export{margin-top:12px;font-size:12px;padding:9px 13px}
 </style></head><body><header class="sitebar"><div class="nav-inner"><a class="logo" href="/"><span class="logo-mark">C</span>Cavryon<span style="color:#7088b1;font-weight:500;font-size:12px;letter-spacing:0;margin-left:4px">/ Studio</span></a><nav class="navlinks" aria-label="Demo sections"><a href="#sources">Data sources</a><a href="#overview">Overview</a><a href="#reconcile">Reconciliation</a><a href="#planning">Cash planner</a></nav><span class="nav-tag"><span class="status-dot"></span> Browser-only preview</span></div></header><main>
 <section class="hero"><div><div class="eyebrow"><span class="status-dot"></span> FINANCIAL CLARITY, REIMAGINED</div><h1>Every dollar has a story.<br><span class="gradient">See the whole picture.</span></h1><p>Your sales, cash movement, ad spend, and future commitments—all in a financial cockpit built for founders. Less spreadsheet detective work. More confident next moves.</p><div class="hero-cta"><a class="btn btn-primary" href="#sources">Explore your financial health <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#overview">View sample dashboard <span aria-hidden="true">↓</span></a></div></div><div class="hero-visual" aria-label="Illustrative dashboard design concept"><div class="hero-vtop"><span>✦ YOUR FINANCIAL PULSE</span><span class="hero-pill">● Demo view</span></div><div class="hero-vnum">$28,500</div><div class="hero-vcaption">Illustrative cash balance · manually entered</div><svg class="hero-spark" viewBox="0 0 340 84" preserveAspectRatio="none" role="img" aria-label="Decorative sample cash trend"><defs><linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#74dacd" stop-opacity=".35"/><stop offset="1" stop-color="#74dacd" stop-opacity="0"/></linearGradient></defs><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18 L340 84 L0 84Z" fill="url(#sparkFill)"/><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18" fill="none" stroke="#78e4d6" stroke-width="3" stroke-linecap="round"/></svg><div class="hero-vbottom"><span>↗ Sales visibility</span><span>◎ Cash scenarios</span><span>⌁ Payout checks</span></div></div></section><p class="warn">Experimental demo only. Processed in your browser; this page does not submit uploaded financial files to Cavryon. Sample figures are fictional. Not accounting advice, audited financial statements, or a reliable profit calculation.</p>
 <section class="panel" id="sources"><div class="section-kicker">01 / CONNECT YOUR NUMBERS</div><h2>From scattered files to one financial view</h2><p class="muted">Start instantly with our fictional sample, or bring your own exports. No integrations or account required.</p><div class="upload-controls"><button id="sample" class="btn btn-primary">✦ Load sample business</button><button id="reset" class="btn">↺ Clear files</button><button id="export" class="btn">↓ Export CSV summary</button></div><div class="grid two"><div class="input-card"><label for="bank">Bank CSV (date, amount; positive=inflow, negative=outflow)</label><div class="file-upload-control"><input type="file" accept=".csv" id="bank" aria-describedby="bankResult"><label for="bank" class="upload-trigger">↑ Choose bank CSV</label></div><p class="upload-feedback" id="bankResult" role="status">No file selected</p><div style="margin-top:15px;border-top:1px solid #dfebf7;padding-top:14px"><label for="bankPdf">Or upload Mercury bank statement PDFs (select multiple months together)</label><div class="file-upload-control"><input type="file" accept=".pdf,application/pdf" id="bankPdf" multiple aria-describedby="bankPdfResult"><label for="bankPdf" class="upload-trigger">↑ Choose Mercury PDFs (multiple)</label></div><p class="upload-feedback" id="bankPdfResult" role="status">No file selected</p><div id="bankBatchReport" class="source-status" role="status">Choose several monthly Mercury PDFs at once. Verified months accumulate in this browser session; duplicate months are skipped.</div><label for="pdfYear" style="display:block;margin-top:14px">Statement year (required when dates omit a year)</label><input id="pdfYear" type="number" min="2000" max="2100" placeholder="e.g. 2026" style="max-width:165px"><label style="display:flex;align-items:center;gap:9px;margin-top:12px"><input id="pdfUnsignedPositive" type="checkbox" checked style="width:18px;height:18px;margin:0">For this statement, unsigned standalone transaction amounts mean money in (+)</label><p class="muted" style="font-size:11px">Verify the statement year before importing month/day-only transactions.</p><p class="muted" style="font-size:11px;margin:8px 0 0">If the amount is blank, use the amount selector to choose the transaction value and direction. Verify against your statement. Scanned/image-only PDFs are not yet supported.</p></div></div><div class="input-card"><label for="shopify">Shopify orders CSV (created_at, total_price)</label><div class="file-upload-control"><input type="file" accept=".csv" id="shopify" aria-describedby="shopifyResult"><label for="shopify" class="upload-trigger">↑ Choose Shopify CSV</label></div><p class="upload-feedback" id="shopifyResult" role="status">No file selected</p></div><div class="input-card"><label for="meta">Meta ads CSV (date_start, spend)</label><div class="file-upload-control"><input type="file" accept=".csv" id="meta" aria-describedby="metaResult"><label for="meta" class="upload-trigger">↑ Choose Meta CSV</label></div><p class="upload-feedback" id="metaResult" role="status">No file selected</p></div><div class="input-card"><label for="payouts">Shopify payout CSV (date, net amount)</label><div class="file-upload-control"><input type="file" accept=".csv" id="payouts" aria-describedby="payoutsResult"><label for="payouts" class="upload-trigger">↑ Choose payout CSV</label></div><p class="upload-feedback" id="payoutsResult" role="status">No file selected</p><div id="payoutMapping" class="payout-map" hidden>
@@ -224,6 +238,7 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
  <div id="reviewMetrics" class="review-metrics" aria-live="polite"></div>
  <h3 style="margin:21px 0 12px">Findings and next actions</h3>
  <div id="reviewFindings" class="review-findings"></div>
+ <p class="muted" style="font-size:12px;margin-top:13px">Evidence reviews and draft classifications are held in this tab only and are cleared on refresh. They do not change bank transactions or post accounting entries.</p>
  <div class="review-bottom">
   <p class="muted" style="font-size:12px">Amounts are sourced independently: Shopify orders are not bank receipts; bank transfers are not necessarily revenue or expenses. Unverified spend classifications require invoices or billing exports. All review items are advisory and require business-owner confirmation.</p>
   <button type="button" class="btn btn-primary" id="reviewExport">Export month-end review CSV</button>
@@ -246,7 +261,7 @@ let balanceOrigin='sample',bankVerification=null,pendingMercury=null,mercuryStat
 let pendingPayoutCSV=null,pendingPayoutFile='';
 function firstRealUpload(){
  if(!realStarted){
-  sources={bank:[],shopify:[],meta:[],payouts:[]};mercuryStatements=[];
+  sources={bank:[],shopify:[],meta:[],payouts:[]};mercuryStatements=[];evidenceDecisions.clear();
   if(balanceOrigin!=='manual'){$('balance').value='';balanceOrigin='missing'}bankVerification=null;
   for(const id of ['receipts','payments','commitment','due'])$(id).value='';
   realStarted=true;fictional=false;
@@ -319,7 +334,7 @@ const number=CavryonFinance.amount;
 const parse=(type,text)=>CavryonFinance.parseSource(type,text);
 const months=()=>CavryonFinance.monthsForSource(sources,'shopify').length?CavryonFinance.monthsForSource(sources,'shopify'):(CavryonFinance.monthsForSource(sources,'meta').length?CavryonFinance.monthsForSource(sources,'meta'):CavryonFinance.monthsFor(sources));
 const sum=(type,ms)=>CavryonFinance.total(sources,type,ms);
-function sample(){sources={payouts:[],bank:[2300,-3100,1200,-900,1400,-2500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),shopify:[11000,12600,14900,13400,15800,17500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),meta:[3100,3400,3900,4100,4400,5000].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount}))};fictional=true;realStarted=false;bankVerification=null;mercuryStatements=[];$('bankBatchReport').textContent='Fictional demo: no Mercury statements loaded.';balanceOrigin='sample';$('balance').value=28500;Object.entries({receipts:2500,payments:2100,commitment:8000,due:5}).forEach(([id,val])=>$(id).value=val);render()}
+function sample(){evidenceDecisions.clear();sources={payouts:[],bank:[2300,-3100,1200,-900,1400,-2500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),shopify:[11000,12600,14900,13400,15800,17500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),meta:[3100,3400,3900,4100,4400,5000].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount}))};fictional=true;realStarted=false;bankVerification=null;mercuryStatements=[];$('bankBatchReport').textContent='Fictional demo: no Mercury statements loaded.';balanceOrigin='sample';$('balance').value=28500;Object.entries({receipts:2500,payments:2100,commitment:8000,due:5}).forEach(([id,val])=>$(id).value=val);render()}
 let reconciliationRows=[];
 function putReconCell(tr,value){
  const td=document.createElement('td');td.textContent=value;tr.appendChild(td);return td;
@@ -379,6 +394,86 @@ function renderReconciliation(){
  renderReconTable();
 }
 let latestMonthlyReport=null;
+const evidenceDecisions=new Map(); // session-only, never persisted or posted
+function reviewedEvidenceCount(rows){
+ return rows.filter(row=>evidenceDecisions.get(row.id)?.reviewed===true).length;
+}
+function csvEvidence(category,rows){
+ const quote=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+ const columns=['review_month','finding','date','amount_usd','description','source','source_page','suggestion','draft_classification','reviewed_in_session','review_note'];
+ const output=rows.map(r=>{
+  const d=evidenceDecisions.get(r.id)||{};
+  return [r.month,category,r.date,r.amount,r.description,r.source,r.page??'',r.suggested,
+    d.classification||'Unclassified',d.reviewed?'yes':'no',d.note||''];
+ });
+ return [columns.map(quote).join(','),...output.map(row=>row.map(quote).join(','))].join('\r\n');
+}
+function appendEvidenceToFinding(card,category,evidenceRows){
+ const details=document.createElement('details');details.className='review-evidence';
+ const summary=document.createElement('summary');summary.textContent='View '+evidenceRows.length+' source transactions';
+ details.appendChild(summary);
+ const stats=document.createElement('p');stats.className='review-evidence-summary';details.appendChild(stats);
+ const refreshStats=()=>{
+  const total=evidenceRows.reduce((n,x)=>n+Math.round(x.amount*100),0)/100;
+  stats.textContent=evidenceRows.length+' original Mercury debit(s) · '+fmtExact(total)+' net bank movement · '+reviewedEvidenceCount(evidenceRows)+' reviewed this session. Source totals never change when classifications change.';
+ };
+ const tableWrap=document.createElement('div');tableWrap.className='table-wrap';
+ const table=document.createElement('table'),head=document.createElement('thead'),headRow=document.createElement('tr');
+ for(const title of ['Date','Source description','Bank debit','Proposed classification','Review note','Reviewed']){const th=document.createElement('th');th.textContent=title;headRow.appendChild(th)}
+ head.appendChild(headRow);table.appendChild(head);
+ const body=document.createElement('tbody');
+ const options=['Unclassified','Advertising charge — confirm invoice','Inventory / supplier — confirm invoice','Transfer / owner funding','Bank fee','Operating expense — confirm invoice','Other / needs investigation'];
+ for(const row of evidenceRows){
+  const tr=document.createElement('tr');
+  const date=document.createElement('td');date.textContent=row.date;tr.appendChild(date);
+  const descCell=document.createElement('td');
+  const desc=document.createElement('div');desc.className='evidence-desc';desc.textContent=row.description;
+  const origin=document.createElement('div');origin.className='evidence-source';
+  origin.textContent=(row.source==='mercury-statement'?'Mercury PDF':'Bank import')+(row.page!==null?' · page '+row.page:' · page unavailable');
+  descCell.appendChild(desc);descCell.appendChild(origin);tr.appendChild(descCell);
+  const amount=document.createElement('td');amount.textContent=fmtExact(row.amount);tr.appendChild(amount);
+  const classificationCell=document.createElement('td'),select=document.createElement('select');
+  select.setAttribute('aria-label','Classification for '+row.date+' '+row.description);
+  for(const value of options){const o=document.createElement('option');o.value=value;o.textContent=value;select.appendChild(o)}
+  select.value=evidenceDecisions.get(row.id)?.classification||'Unclassified';
+  select.addEventListener('change',()=>{
+   const d=evidenceDecisions.get(row.id)||{};
+   evidenceDecisions.set(row.id,{...d,classification:select.value,reviewed:false});
+   reviewed.checked=false;refreshStats();
+  });
+  classificationCell.appendChild(select);tr.appendChild(classificationCell);
+  const noteCell=document.createElement('td'),note=document.createElement('input');note.type='text';note.maxLength=240;
+  note.placeholder='Invoice / explanation';note.value=evidenceDecisions.get(row.id)?.note||'';
+  note.setAttribute('aria-label','Evidence note for '+row.date+' '+row.description);
+  note.addEventListener('change',()=>{
+   const d=evidenceDecisions.get(row.id)||{};evidenceDecisions.set(row.id,{...d,note:note.value.slice(0,240),reviewed:false});
+   reviewed.checked=false;refreshStats();
+  });
+  noteCell.appendChild(note);tr.appendChild(noteCell);
+  const reviewCell=document.createElement('td'),reviewed=document.createElement('input');reviewed.type='checkbox';
+  reviewed.checked=evidenceDecisions.get(row.id)?.reviewed===true;
+  reviewed.setAttribute('aria-label','Mark reviewed '+row.date+' '+row.description);
+  reviewed.addEventListener('change',()=>{
+   if(reviewed.checked&&select.value==='Unclassified'){
+    reviewed.checked=false;stats.textContent='Choose a draft classification before marking a transaction reviewed.';return;
+   }
+   const d=evidenceDecisions.get(row.id)||{};
+   evidenceDecisions.set(row.id,{...d,classification:select.value,note:note.value.slice(0,240),reviewed:reviewed.checked});
+   refreshStats();
+  });
+  reviewCell.appendChild(reviewed);tr.appendChild(reviewCell);body.appendChild(tr);
+ }
+ table.appendChild(body);tableWrap.appendChild(table);details.appendChild(tableWrap);
+ const download=document.createElement('button');download.type='button';download.className='btn evidence-export';
+ download.textContent='Export source transactions and draft review CSV';
+ download.addEventListener('click',()=>{
+  const output=csvEvidence(category,evidenceRows);
+  const url=URL.createObjectURL(new Blob([output],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='cavryon-'+category+'-evidence-'+latestMonthlyReport.month+'.csv';a.click();URL.revokeObjectURL(url);
+ });
+ details.appendChild(download);card.appendChild(details);refreshStats();
+}
+
 function renderMonthlyReview(){
  const monthEl=$('reviewMonth'),oldMonth=monthEl.value;
  const monthSet=new Set();
@@ -414,7 +509,10 @@ function renderMonthlyReview(){
   const heading=document.createElement('h4');heading.textContent=item.title;
   const detail=document.createElement('p');detail.textContent=item.detail;
   const next=document.createElement('p');next.className='next';next.textContent='Next action: '+item.action;
-  card.appendChild(status);card.appendChild(heading);card.appendChild(detail);card.appendChild(next);findings.appendChild(card);
+  card.appendChild(status);card.appendChild(heading);card.appendChild(detail);card.appendChild(next);
+  const proof=report.evidence?.[item.key];
+  if(proof?.rows?.length)appendEvidenceToFinding(card,item.key,proof.rows);
+  findings.appendChild(card);
  }
 }
 $('reviewMonth').addEventListener('change',renderMonthlyReview);
@@ -679,6 +777,6 @@ for(const x of ['bank','shopify','meta','payouts'])$(x).addEventListener('change
  }catch(err){$('status').textContent='CSV error: '+err.message;uploadFeedback(x,'Upload failed: '+err.message,false)}
 });
 for(const x of ['balance','receipts','payments','commitment','due'])$(x).addEventListener('input',()=>{if(x==='balance'){balanceOrigin='manual';render()}else plan()});
-$('sample').onclick=()=>{clearPayoutMapping();resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sample()};$('reset').onclick=()=>{clearPayoutMapping();resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sources={bank:[],shopify:[],meta:[],payouts:[]};fictional=false;realStarted=false;bankVerification=null;mercuryStatements=[];$('bankBatchReport').textContent='No Mercury statements loaded.';balanceOrigin='missing';$('balance').value='';for(const id of ['receipts','payments','commitment','due'])$(id).value='';render()};
+$('sample').onclick=()=>{clearPayoutMapping();resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sample()};$('reset').onclick=()=>{evidenceDecisions.clear();clearPayoutMapping();resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sources={bank:[],shopify:[],meta:[],payouts:[]};fictional=false;realStarted=false;bankVerification=null;mercuryStatements=[];$('bankBatchReport').textContent='No Mercury statements loaded.';balanceOrigin='missing';$('balance').value='';for(const id of ['receipts','payments','commitment','due'])$(id).value='';render()};
 $('export').onclick=()=>{const rows=['month,shopify_order_sales,meta_spend,bank_net_movement',...months().map(m=>[m,sources.shopify.length?sum('shopify',[m]):'',sources.meta.length?sum('meta',[m]):'',sources.bank.length?sum('bank',[m]):''].join(','))];const u=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='cavryon-summary.csv';a.click();URL.revokeObjectURL(u)};sample();
 </script></body></html>
