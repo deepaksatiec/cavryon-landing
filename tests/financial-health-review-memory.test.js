@@ -31,3 +31,10 @@ test('invalid, untrusted or unsupported backup is rejected',()=>{
  assert.throws(()=>M.unpack('{"format":"cavryon-review-memory","version":2,"evidence":[],"cases":[]}'),/Unsupported/);
  assert.throws(()=>M.unpack(JSON.stringify({format:'cavryon-review-memory',version:1,cases:[],evidence:[{fingerprint:'x',month:'2026-11',category:'marketing',classification:'Force payment approval'}]})),/Invalid saved evidence/);
 });
+
+test('unrelated wire payments do not inherit each other’s inventory classification',()=>{
+ const wire={id:'2026-11-supplier-id',month:'2026-11',date:'2026-11-15',amount:-1700,description:'International wire Vendor A'};
+ const restored=M.unpack(M.pack({rows:[wire],decisions:[[wire.id,{classification:'Inventory / supplier — confirm invoice',reviewed:true}]]}));
+ const other={id:'2026-12-supplier-another',month:'2026-12',date:'2026-12-16',amount:-2600,description:'International wire Vendor B'};
+ assert.equal(M.candidates(other,restored.evidence).length,0);
+});
