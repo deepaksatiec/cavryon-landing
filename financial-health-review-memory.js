@@ -17,7 +17,7 @@ function pack({cases=[],decisions=[],rows=[]}){
  for(const [id,decision] of decisions){
   const row=lookup.get(id);
   if(!row||!classifications.has(decision?.classification))continue;
-  evidence.push({fingerprint:fingerprint(row),month:row.month,category:row.id.split('-')[1],
+  evidence.push({fingerprint:fingerprint(row),month:row.month,category:row.id.match(/^\d{4}-\d{2}-(marketing|supplier)-/)?.[1],
     merchant:normalizeMerchant(row.description),classification:decision.classification,
     note:String(decision.note||'').slice(0,240),reviewed:Boolean(decision.reviewed)});
  }
