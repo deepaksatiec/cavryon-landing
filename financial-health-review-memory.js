@@ -45,7 +45,7 @@ function unpack(text){
 }
 function candidates(row,prior){
  const merchant=normalizeMerchant(row.description);
- return (prior||[]).filter(x=>x.classification!=='Unclassified'&&x.category===row.id.match(/^\d{4}-\d{2}-(marketing|supplier)-/)?.[1]&&(x.fingerprint===fingerprint(row)||(x.merchant===merchant&&x.month<row.month)))
+ return (prior||[]).filter(x=>x.classification!=='Unclassified'&&x.category===row.id.match(/^\d{4}-\d{2}-(marketing|supplier)-/)?.[1]&&(x.fingerprint===fingerprint(row)||(merchant==='FACEBOOK / META (bank description)'&&x.merchant===merchant&&x.month<row.month)))
  .sort((a,b)=>b.month.localeCompare(a.month));
 }
 return {pack,unpack,fingerprint,normalizeMerchant,candidates};
