@@ -25,26 +25,43 @@ function classify(row){
  if(/\b(?:intl\.?\s*wire|international\s+wire|wire\s+payment|wire\s+transfer|outgoing\s+wire)\b/i.test(t))return 'wire';
  return 'other-out';
 }
-function monthData(bank,month){
+function monthData(bank,month,customState=null){
  if(!/^\d{4}-\d{2}$/.test(month||''))throw Error('Invalid month');
  const groups={};for(const key of [...inbound,...outbound])groups[key]={key,label:labels[key],total:0,count:0,rows:[]};
+ const seen=new Map(),extraIn=[],extraOut=[];
  let deposits=0,withdrawals=0,observed=0;
  (bank||[]).forEach((r,index)=>{
   if(r.date!==month||!Number.isFinite(r.amount))return;
-  const bucket=classify(r);if(!bucket)return;
+  let bucket=classify(r);if(!bucket)return;
+  const signature=[r.date,r.day||r.date,cents(r.amount),String(r.description||'').trim().replace(/\s+/g,' ').toLowerCase()].join('|');
+  const ordinal=seen.get(signature)||0;seen.set(signature,ordinal+1);
+  let origin='description';
+  if(customState&&(bucket==='other-in'||bucket==='other-out')){
+   const match=(typeof CavryonCustomCash!=='undefined'?CavryonCustomCash:null)?.resolve(customState,r,ordinal);
+   if(match){
+    const key='custom-'+(r.amount>0?'in':'out')+'::'+match.label;
+    if(!groups[key]){
+     groups[key]={key,label:match.label+' (custom)',total:0,count:0,rows:[]};
+     (r.amount>0?extraIn:extraOut).push(key);
+    }
+    bucket=key;origin=match.origin;
+   }
+  }
   const value=cents(r.amount);observed++;
   if(value>0)deposits+=value;else withdrawals+=value;
   const item=groups[bucket];item.total+=Math.abs(value);item.count++;
   item.rows.push({day:String(r.day||r.date),description:String(r.description||''),amount:r.amount,
-   page:Number.isFinite(r.page)?r.page:null,source:String(r.source||'bank-import'),index});
+   page:Number.isFinite(r.page)?r.page:null,source:String(r.source||'bank-import'),index,ordinal,
+   classificationOrigin:origin});
  });
  const asDollars=n=>Math.round(n)/100;
  for(const g of Object.values(groups))g.total=asDollars(g.total);
- const inTotal=inbound.reduce((n,k)=>n+cents(groups[k].total),0);
- const outTotal=outbound.reduce((n,k)=>n+cents(groups[k].total),0);
+ const allIn=[...inbound,...extraIn],allOut=[...outbound,...extraOut];
+ const inTotal=allIn.reduce((n,k)=>n+cents(groups[k].total),0);
+ const outTotal=allOut.reduce((n,k)=>n+cents(groups[k].total),0);
  if(inTotal!==deposits||outTotal!==-withdrawals)throw Error('Cash categories do not reconcile with source bank totals');
  return {month,available:observed>0,rows:observed,deposits:asDollars(deposits),withdrawals:asDollars(withdrawals),
- net:asDollars(deposits+withdrawals),inbound:inbound.map(k=>groups[k]),outbound:outbound.map(k=>groups[k])};
+ net:asDollars(deposits+withdrawals),inbound:allIn.map(k=>groups[k]),outbound:allOut.map(k=>groups[k])};
 }
 function csv(month){
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
