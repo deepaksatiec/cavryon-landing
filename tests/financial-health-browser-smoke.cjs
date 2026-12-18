@@ -201,6 +201,21 @@ const { chromium } = require('playwright');
   throw new Error('Reviewed evidence count did not update');
  if((await page.locator('#bankWithdrawals').innerText())!=='-$40.00')
   throw new Error('Review classification mutated the bank total');
+ // Pilot scorecard measures actual elapsed review and never assumes time savings.
+ await page.locator('#reviewMonth').selectOption('2026-11');
+ await page.locator('#pilotStart').click();
+ if(!(await page.locator('#pilotSummary').innerText()).includes('Timer running'))
+   throw new Error('Pilot timer did not start');
+ await page.locator('#pilotStop').click();
+ if(!(await page.locator('#pilotSummary').innerText()).includes('No measured comparison yet'))
+   throw new Error('Pilot invented time savings without a baseline');
+ await page.locator('#pilotBaseline').fill('20');
+ await page.locator('#pilotBaseline').press('Tab');
+ if(!(await page.locator('#pilotSummary').innerText()).includes('Measured difference'))
+   throw new Error('Measured pilot baseline did not appear in report');
+ const [scorecardDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#pilotExport').click()]);
+ if(!scorecardDownload.suggestedFilename().includes('pilot-scorecard'))
+   throw new Error('Pilot scorecard CSV download failed');
  // Export a portable review backup and import suggestions without changing bank figures.
  const [reviewBackup]=await Promise.all([page.waitForEvent('download'),page.locator('#reviewBackupExport').click()]);
  const fs=require('node:fs');
