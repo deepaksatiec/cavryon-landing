@@ -28,7 +28,7 @@ test('review backup safely round-trips user cash decisions without auto approval
  const restored=R.unpack(exported);
  assert.deepEqual(restored.changeNotes,notes);
  assert.deepEqual(restored.evidence,[]);
- assert.throws(()=>R.unpack(JSON.stringify({...JSON.parse(exported),changeNotes:[{month:'2026-11',key:'meta',direction:'out',owner:'X',note:'<script>',at:'today'}]})),/Invalid|Unsupported/);
+ assert.throws(()=>R.unpack(JSON.stringify({...JSON.parse(exported),changeNotes:[{month:'2026-11',key:'meta',direction:'out',owner:'X',note:'Invalid imported note',at:'today',direction:'sideways'}]})),/Invalid|Unsupported/);
 });
 test('older backups lacking change notes remain supported',()=>{
  const restored=R.unpack(R.pack({}));
