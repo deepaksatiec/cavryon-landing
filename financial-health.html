@@ -298,7 +298,12 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
  <div class="review-head"><div><h2>What happened to your money this month?</h2><p class="muted">A founder-readable review grounded in imported sources. This is cash visibility and exception triage—not a profit-and-loss statement.</p></div>
   <label for="reviewMonth" class="review-month-label">Review month<select id="reviewMonth" aria-label="Choose financial review month"></select></label>
  </div>
- <div id="reviewSourceStatus" class="source-status" role="status"></div><div class="review-memory-toolbar">
+ <div id="reviewSourceStatus" class="source-status" role="status"></div> <section id="cashMonthlyChanges" class="chart-card" aria-label="Month-over-month cash comparison">
+  <h3 style="margin:0 0 7px">What changed since last month?</h3>
+  <p class="muted" style="font-size:12px;margin:0 0 12px">Compares the selected bank month with the immediately preceding calendar month. Figures are bank cash movements, not revenue, profit, or accounting expenses. Category changes may reflect your browser-local rules.</p>
+  <div id="cashMonthlyChangesBody" role="region" aria-live="polite">Upload adjacent months of bank data to compare cash movement.</div>
+ </section>
+<div class="review-memory-toolbar">
   <div><strong>Carry decisions into the next month</strong><p class="muted" style="font-size:12px;margin:4px 0">Download a local review backup, then import it in a future session. Imported classifications are suggestions only and must be re-reviewed.</p></div>
   <button type="button" class="btn" id="reviewBackupExport">Download review backup</button>
   <label class="btn" for="reviewBackupInput" style="cursor:pointer">Restore review backup<input id="reviewBackupInput" type="file" accept=".json,application/json" hidden></label>
@@ -324,6 +329,7 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
 <section class="panel" id="briefing"><div class="section-kicker">05 / YOUR WEEKLY READOUT</div><h2>Clarity you can act on</h2><div id="brief"></div><p class="muted">Not yet included: complete sales-to-bank reconciliation, refund adjustment, inventory cost/COGS, internal transfers, owner contributions, historical storage, or AI analysis. These are required for trustworthy financial statements.</p><a href="https://calendly.com/y-cavryon" target="_blank" rel="noopener" class="btn btn-primary">Apply for the founder pilot ↗</a></section></main><footer class="page-footer"><span>© Cavryon · Founder Financial Studio</span><span>Sample figures are fictional; real uploads are shown separately · Verify financial estimates</span></footer>
 <script src="/financial-health-core.js"></script>
 <script src="/financial-health-cash-categories.js"></script>
+<script src="/financial-health-cash-change.js"></script>
 <script src="/financial-health-custom-cash.js"></script>
 <script src="/financial-health-payout.js"></script>
 <script src="/financial-health-recon-workbench.js"></script>
@@ -709,6 +715,46 @@ function appendInvestigation(card,category,proof){
  panel.appendChild(actions);panel.appendChild(feedback);panel.appendChild(history);
  wrap.appendChild(toggle);wrap.appendChild(panel);card.appendChild(wrap);
 }
+function renderCashMonthlyChanges(month){
+ const area=$('cashMonthlyChangesBody');area.replaceChildren();
+ const current=CavryonCashCategories.monthData(sources.bank,month,customCashState);
+ const before=CavryonCashCategories.monthData(sources.bank,CavryonCashChange.previousMonth(month),customCashState);
+ const diff=CavryonCashChange.compare(current,before);
+ if(!diff.available){const p=document.createElement('p');p.className='muted';p.textContent=diff.reason;area.appendChild(p);return}
+ const summary=document.createElement('p');summary.style.lineHeight='1.65';
+ summary.textContent=diff.previousMonth+' → '+diff.month+' · Bank net cash movement: '+fmtExact(diff.netPrevious)+' → '+fmtExact(diff.netCurrent)+' (change '+fmtExact(diff.netDelta)+'). This is not a measure of profit.';
+ area.appendChild(summary);
+ const proof=document.createElement('p');proof.className='muted';proof.style.fontSize='12px';
+ const verified=mercuryStatements.filter(x=>[diff.previousMonth,diff.month].includes(x.month)&&x.verified).length===2;
+ proof.textContent=verified?'Both months have verified Mercury source statements.':'One or both bank months are not verified statements. Compare only as provisional imported cash.';
+ area.appendChild(proof);
+ const heading=document.createElement('h4');heading.textContent='Largest changes by cash category';area.appendChild(heading);
+ if(!diff.largestChanges.length){const p=document.createElement('p');p.className='muted';p.textContent='No differences found between the two imported months.';area.appendChild(p);return}
+ for(const item of diff.largestChanges){
+  const entry=document.createElement('div');entry.className='review-finding';entry.style.margin='8px 0';
+  const label=document.createElement('strong');label.textContent=item.label+' · '+(item.direction==='in'?'Deposits':'Withdrawals');
+  const values=document.createElement('p');values.style.margin='6px 0';
+  const change=item.delta>0?'+':'';
+  values.textContent=diff.previousMonth+' '+fmtExact(item.previous)+' → '+diff.month+' '+fmtExact(item.current)+' · '+change+fmtExact(item.delta)+(item.percent===null?' (no percentage baseline)':' ('+(item.percent>0?'+':'')+item.percent+'%)');
+  const evidence=document.createElement('p');evidence.className='muted';evidence.style.fontSize='12px';
+  evidence.textContent=item.previousCount+' prior-month and '+item.currentCount+' current-month source row(s). Click to inspect underlying transactions.';
+  entry.appendChild(label);entry.appendChild(values);entry.appendChild(evidence);
+  for(const target of [{month:diff.previousMonth,label:'View previous transactions',rows:item.previousRows},{month:diff.month,label:'View current transactions',rows:item.currentRows}]){
+   if(!target.rows.length)continue;
+   const button=document.createElement('button');button.type='button';button.className='btn';button.style.margin='4px 8px 0 0';button.textContent=target.label;
+   button.addEventListener('click',()=>{
+    const pick=$('cashMonthSelect');
+    if(![...pick.options].some(o=>o.value===target.month)){return}
+    pick.value=target.month;breakdownMonth=target.month;breakdownCategory='';
+    renderCashBreakdownMonth();
+    showCashCategory(target.month,item.key);
+    $('cashBreakdownDetail').scrollIntoView({behavior:'smooth',block:'start'});
+   });
+   entry.appendChild(button);
+  }
+  area.appendChild(entry);
+ }
+}
 function renderMonthlyReview(){
  const monthEl=$('reviewMonth'),oldMonth=monthEl.value;
  const monthSet=new Set();
@@ -719,9 +765,10 @@ function renderMonthlyReview(){
  for(const month of months){const o=document.createElement('option');o.value=month;o.textContent=month;monthEl.appendChild(o)}
  if(!months.length){
   $('reviewSourceStatus').textContent='No uploaded financial sources. Upload Mercury, Shopify or Meta files to create a source-based month-end report.';
-  $('reviewMetrics').replaceChildren();$('reviewFindings').replaceChildren();latestMonthlyReport=null;renderPilot();return;
+  $('reviewMetrics').replaceChildren();$('reviewFindings').replaceChildren();$('cashMonthlyChangesBody').textContent='Upload bank statements to see month-over-month cash changes.';latestMonthlyReport=null;renderPilot();return;
  }
  monthEl.value=months.includes(chosen)?chosen:months.at(-1);
+ renderCashMonthlyChanges(monthEl.value);
  renderPilot();
  const report=CavryonMonthlyReview.build({month:monthEl.value,bank:sources.bank,shopify:sources.shopify,meta:sources.meta,payouts:sources.payouts,statements:mercuryStatements,reconciliation:reconciliationRows});
  latestMonthlyReport=report;
