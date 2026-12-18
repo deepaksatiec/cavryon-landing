@@ -65,9 +65,9 @@ function monthData(bank,month,customState=null){
 }
 function csv(month){
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const rows=[['month','direction','category','date','description','amount_usd','bank_source','page']];
+ const rows=[['month','direction','category','category_key','classification_origin','date','description','amount_usd','bank_source','page','bank_row_index','duplicate_ordinal']];
  for(const [direction,groups] of [['deposit',month.inbound],['withdrawal',month.outbound]])
-  for(const cat of groups)for(const r of cat.rows)rows.push([month.month,direction,cat.label,r.day,r.description,r.amount,r.source,r.page??'']);
+  for(const cat of groups)for(const r of cat.rows)rows.push([month.month,direction,cat.label,cat.key,r.classificationOrigin||'description',r.day,r.description,r.amount,r.source,r.page??'',r.index??'',r.ordinal??'']);
  return rows.map(row=>row.map(q).join(',')).join('\r\n');
 }
 return {classify,monthData,csv,labels,inbound,outbound};
