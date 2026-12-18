@@ -946,6 +946,8 @@ function showCashCategory(month,key){
    }
    tools.appendChild(entry);tools.appendChild(rememberLabel);tools.appendChild(actions);
    td.appendChild(tools);tr.appendChild(td);
+  }else{
+   const td=document.createElement('td');td.textContent='—';tr.appendChild(td);
   }
   table.appendChild(tr);
  }
