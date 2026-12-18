@@ -52,6 +52,19 @@ const { chromium } = require('playwright');
     if((await page.locator('#bankNet').innerText())!=='$170.00')throw new Error('Bank net cash flow wrong');
     if((await page.locator('#bankCashChart .bank-month:not(.missing)').count())!==1)throw new Error('Cash chart should have exactly one observed month');
     if((await page.locator('#bankClosing').innerText())!=='Not verified')throw new Error('CSV bank closing balance falsely marked verified');
+    if(!(await page.locator('#cashBreakdownTotals').innerText()).includes('Shopify-labeled deposits (1)'))
+      throw new Error('Shopify deposit category missing in cash breakdown');
+    if(!(await page.locator('#cashBreakdownTotals').innerText()).includes('Other / unclassified withdrawals (1)'))
+      throw new Error('Unclassified bank debit missing in cash breakdown');
+    await page.locator('#cashBreakdownTotals').getByRole('button',{name:/Show Shopify-labeled deposits/}).click();
+    if(!(await page.locator('#cashBreakdownTransactions').innerText()).includes('SHOPIFY PAYOUT'))
+      throw new Error('Cash breakdown failed to show original source transactions');
+    const [cashDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#cashBreakdownExport').click()]);
+    if(!cashDownload.suggestedFilename().includes('cash-breakdown-2026-12'))
+      throw new Error('Cash breakdown export file missing');
+    if((await page.locator('#bankCashChart .bank-bar-segment').count())!==2)
+      throw new Error('Expected two segmented bank chart categories');
+
   }
   if(id==='shopify'&&(await page.locator('#adspend').innerText())!=='Not uploaded')
    throw new Error('Sample Meta spending leaked into real Shopify data');
