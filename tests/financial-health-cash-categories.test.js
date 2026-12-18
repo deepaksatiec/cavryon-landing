@@ -50,3 +50,29 @@ test('classification reflects bank description only',()=>{
  assert.equal(C.classify({amount:-12,description:'Intl Wire Payment processing fee'}),'fees');
  assert.equal(C.classify({amount:123,description:'Random cash'}),'other-in');
 });
+
+test('custom category moves only unclassified cash and keeps statement totals unchanged',()=>{
+ global.CavryonCustomCash=require('../financial-health-custom-cash.js');
+ const first={date:'2026-11',day:'2026-11-02',amount:-55,description:'Shipping warehouse'};
+ const second={date:'2026-11',day:'2026-11-03',amount:275,description:'Marketplace credit'};
+ let memory={assignments:[],rules:[]};
+ memory=global.CavryonCustomCash.assign(memory,first,0,'Shipping',true);
+ memory=global.CavryonCustomCash.assign(memory,second,0,'Wholesale receipts',false);
+ const report=C.monthData([first,second],'2026-11',memory);
+ assert.equal(report.net,220);
+ assert.equal(report.deposits,275);
+ assert.equal(report.withdrawals,-55);
+ assert.equal(report.outbound.find(x=>x.label==='Shipping (custom)').total,55);
+ assert.equal(report.inbound.find(x=>x.label==='Wholesale receipts (custom)').total,275);
+ assert.equal(report.outbound.find(x=>x.key==='other-out').total,0);
+ assert.ok(C.csv(report).includes('Shipping (custom)'));
+});
+test('remembered exact-description rule applies to following month, but not other text',()=>{
+ global.CavryonCustomCash=require('../financial-health-custom-cash.js');
+ let state=global.CavryonCustomCash.assign({assignments:[],rules:[]},
+ {date:'2026-11',day:'2026-11-05',amount:-41,description:'Cloud tools monthly'},0,'Software',true);
+ const next=C.monthData([{date:'2026-12',day:'2026-12-02',amount:-42,description:'Cloud tools monthly'},
+  {date:'2026-12',day:'2026-12-05',amount:-50,description:'Other tool'}],'2026-12',state);
+ assert.equal(next.outbound.find(x=>x.label==='Software (custom)').total,42);
+ assert.equal(next.outbound.find(x=>x.key==='other-out').total,50);
+});
