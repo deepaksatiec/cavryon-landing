@@ -1,7 +1,8 @@
 const { chromium } = require('playwright');
 (async()=>{
  const browser=await chromium.launch({headless:true});
- const page=await browser.newPage({acceptDownloads:true});
+ const context=await browser.newContext({acceptDownloads:true});
+ const page=await context.newPage();
  page.setDefaultTimeout(10000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
