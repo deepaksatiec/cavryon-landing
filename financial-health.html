@@ -213,6 +213,30 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
 .pilot-wrap label{display:block;font-size:12px;font-weight:700;margin:14px 0 5px}
 .pilot-wrap input{max-width:330px;width:100%;border:1px solid #c6d5e8;border-radius:8px;padding:10px;margin-bottom:10px}
 .pilot-wrap #pilotSummary{margin:12px 0;font-size:12px;line-height:1.65}
+.bank-bar.stacked{display:flex;flex-direction:column-reverse;overflow:hidden;background:none;min-height:0}
+.bank-bar.stacked.in,.bank-bar.stacked.out{background:none}
+.bank-bar-segment{display:block;width:100%;flex-shrink:0;min-height:0;cursor:pointer}
+.bank-bar-segment:focus-visible{outline:2px solid #1b508d;outline-offset:-2px}
+.cash-breakdown-legend{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0 18px;font-size:11px;color:#49678a}
+.cash-swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.cash-breakdown-detail{border:1px solid #d9e4f4;border-radius:13px;background:#fff;padding:16px;margin-top:17px}
+.cash-breakdown-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cash-breakdown-header h3{font-size:16px;margin:0}
+.cash-breakdown-header label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#496586}
+.cash-breakdown-header select{padding:9px;border:1px solid #c9d9ed;border-radius:8px}
+.cash-breakdown-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.cash-breakdown-col{min-width:0;background:#f7faff;border:1px solid #e0eaf5;padding:14px;border-radius:11px}
+.cash-breakdown-col h4{font-size:14px;margin:0 0 12px}
+.cash-breakdown-line{display:flex;justify-content:space-between;gap:6px;align-items:center;width:100%;padding:9px 0;border:0;border-bottom:1px solid #e0eaf5;background:transparent;text-align:left;color:#274b71;font-size:12px;cursor:pointer}
+.cash-breakdown-line:hover{background:#eaf2fb}.cash-breakdown-line:focus-visible{outline:2px solid #4a8eda}
+.cash-breakdown-line .cash-category-name{flex:1}.cash-breakdown-line strong{white-space:nowrap;font-size:12px}
+.cash-breakdown-transactions{margin:10px 0 15px;font-size:12px}
+.cash-breakdown-transactions .cash-scroll{overflow:auto;max-height:320px}
+.cash-breakdown-transactions table{border-collapse:collapse;width:100%;min-width:490px}
+.cash-breakdown-transactions td,.cash-breakdown-transactions th{padding:9px 8px;border-bottom:1px solid #e5eaf4;text-align:left}
+.cash-breakdown-transactions th{color:#57708e}
+.cash-breakdown-warning{font-size:11px;color:#697e9c;margin-top:11px}
+@media(max-width:650px){.cash-breakdown-columns{grid-template-columns:1fr}}
 </style></head><body><header class="sitebar"><div class="nav-inner"><a class="logo" href="/"><span class="logo-mark">C</span>Cavryon<span style="color:#7088b1;font-weight:500;font-size:12px;letter-spacing:0;margin-left:4px">/ Studio</span></a><nav class="navlinks" aria-label="Demo sections"><a href="#sources">Data sources</a><a href="#overview">Overview</a><a href="#reconcile">Reconciliation</a><a href="#planning">Cash planner</a></nav><span class="nav-tag"><span class="status-dot"></span> Browser-only preview</span></div></header><main>
 <section class="hero"><div><div class="eyebrow"><span class="status-dot"></span> FINANCIAL CLARITY, REIMAGINED</div><h1>Every dollar has a story.<br><span class="gradient">See the whole picture.</span></h1><p>Your sales, cash movement, ad spend, and future commitments—all in a financial cockpit built for founders. Less spreadsheet detective work. More confident next moves.</p><div class="hero-cta"><a class="btn btn-primary" href="#sources">Explore your financial health <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#overview">View sample dashboard <span aria-hidden="true">↓</span></a></div></div><div class="hero-visual" aria-label="Illustrative dashboard design concept"><div class="hero-vtop"><span>✦ YOUR FINANCIAL PULSE</span><span class="hero-pill">● Demo view</span></div><div class="hero-vnum">$28,500</div><div class="hero-vcaption">Illustrative cash balance · manually entered</div><svg class="hero-spark" viewBox="0 0 340 84" preserveAspectRatio="none" role="img" aria-label="Decorative sample cash trend"><defs><linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#74dacd" stop-opacity=".35"/><stop offset="1" stop-color="#74dacd" stop-opacity="0"/></linearGradient></defs><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18 L340 84 L0 84Z" fill="url(#sparkFill)"/><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18" fill="none" stroke="#78e4d6" stroke-width="3" stroke-linecap="round"/></svg><div class="hero-vbottom"><span>↗ Sales visibility</span><span>◎ Cash scenarios</span><span>⌁ Payout checks</span></div></div></section><p class="warn">Experimental demo only. Processed in your browser; this page does not submit uploaded financial files to Cavryon. Sample figures are fictional. Not accounting advice, audited financial statements, or a reliable profit calculation.</p>
 <section class="panel" id="sources"><div class="section-kicker">01 / CONNECT YOUR NUMBERS</div><h2>From scattered files to one financial view</h2><p class="muted">Start instantly with our fictional sample, or bring your own exports. No integrations or account required.</p><div class="upload-controls"><button id="sample" class="btn btn-primary">✦ Load sample business</button><button id="reset" class="btn">↺ Clear files</button><button id="export" class="btn">↓ Export CSV summary</button></div><div class="grid two"><div class="input-card"><label for="bank">Bank CSV (date, amount; positive=inflow, negative=outflow)</label><div class="file-upload-control"><input type="file" accept=".csv" id="bank" aria-describedby="bankResult"><label for="bank" class="upload-trigger">↑ Choose bank CSV</label></div><p class="upload-feedback" id="bankResult" role="status">No file selected</p><div style="margin-top:15px;border-top:1px solid #dfebf7;padding-top:14px"><label for="bankPdf">Or upload Mercury bank statement PDFs (select multiple months together)</label><div class="file-upload-control"><input type="file" accept=".pdf,application/pdf" id="bankPdf" multiple aria-describedby="bankPdfResult"><label for="bankPdf" class="upload-trigger">↑ Choose Mercury PDFs (multiple)</label></div><p class="upload-feedback" id="bankPdfResult" role="status">No file selected</p><div id="bankBatchReport" class="source-status" role="status">Choose several monthly Mercury PDFs at once. Verified months accumulate in this browser session; duplicate months are skipped.</div><label for="pdfYear" style="display:block;margin-top:14px">Statement year (required when dates omit a year)</label><input id="pdfYear" type="number" min="2000" max="2100" placeholder="e.g. 2026" style="max-width:165px"><label style="display:flex;align-items:center;gap:9px;margin-top:12px"><input id="pdfUnsignedPositive" type="checkbox" checked style="width:18px;height:18px;margin:0">For this statement, unsigned standalone transaction amounts mean money in (+)</label><p class="muted" style="font-size:11px">Verify the statement year before importing month/day-only transactions.</p><p class="muted" style="font-size:11px;margin:8px 0 0">If the amount is blank, use the amount selector to choose the transaction value and direction. Verify against your statement. Scanned/image-only PDFs are not yet supported.</p></div></div><div class="input-card"><label for="shopify">Shopify orders CSV (created_at, total_price)</label><div class="file-upload-control"><input type="file" accept=".csv" id="shopify" aria-describedby="shopifyResult"><label for="shopify" class="upload-trigger">↑ Choose Shopify CSV</label></div><p class="upload-feedback" id="shopifyResult" role="status">No file selected</p></div><div class="input-card"><label for="meta">Meta ads CSV (date_start, spend)</label><div class="file-upload-control"><input type="file" accept=".csv" id="meta" aria-describedby="metaResult"><label for="meta" class="upload-trigger">↑ Choose Meta CSV</label></div><p class="upload-feedback" id="metaResult" role="status">No file selected</p></div><div class="input-card"><label for="payouts">Shopify payout CSV (date, net amount)</label><div class="file-upload-control"><input type="file" accept=".csv" id="payouts" aria-describedby="payoutsResult"><label for="payouts" class="upload-trigger">↑ Choose payout CSV</label></div><p class="upload-feedback" id="payoutsResult" role="status">No file selected</p><div id="payoutMapping" class="payout-map" hidden>
@@ -240,7 +264,14 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
     <div class="metric"><small id="bankClosingLabel">Statement closing balance</small><strong id="bankClosing">Not verified</strong></div>
   </div>
   <div class="chart-legend" style="margin-top:22px"><span><i class="legend-dot" style="background:#2aa98e"></i> Deposits</span><span><i class="legend-dot gold" style="background:#df9477"></i> Withdrawals</span><span>Net movement displayed below each month</span></div>
-  <div id="bankCashChart" class="bank-cash-chart" role="region" aria-label="Bank monthly deposits and withdrawals"></div>
+  <div id="bankCashChart" class="bank-cash-chart" role="region" aria-label="Bank monthly deposits and withdrawals segmented by source"></div>
+ <div class="cash-breakdown-legend" id="cashBreakdownLegend"></div>
+ <section class="cash-breakdown-detail" id="cashBreakdownDetail" aria-label="Cash movement category breakdown">
+  <div class="cash-breakdown-header"><div><h3>Cash Movement Breakdown</h3><p class="muted" style="font-size:12px">Source-based cash categories, not recognized accounting revenue or expense. Click a category to inspect the bank transactions.</p></div><label for="cashMonthSelect">Bank month<select id="cashMonthSelect" aria-label="Cash breakdown month"></select></label></div>
+  <div id="cashBreakdownTotals" class="cash-breakdown-columns"></div>
+  <div id="cashBreakdownTransactions" class="cash-breakdown-transactions" role="region" aria-live="polite"></div>
+  <button type="button" class="btn" id="cashBreakdownExport">Export bank category transactions CSV</button>
+ </section>
   <div id="bankCashNote" class="source-status" role="status">Upload Mercury bank statement PDF or CSV to display monthly cash movement.</div>
 </div><div class="warn" id="limitations"></div><div class="source-status" id="bankValidation" role="status">Bank verification: no statement uploaded.</div></section>
 <section class="panel" id="reconcile"><div class="section-kicker">03 / FOLLOW THE MONEY</div><h2>Did your Shopify payouts reach the bank?</h2><p class="muted">This optional check compares Shopify payout export rows with bank deposits. It only matches a positive bank deposit if its description contains “Shopify,” its amount equals the payout amount to the cent, its date is within seven days, and the match is one-to-one. Uncertain matches remain unresolved. This is not a complete bank reconciliation.</p><div class="grid"><div class="metric"><small>Matched payouts</small><strong id="matched">—</strong></div><div class="metric"><small>Matched payout amount</small><strong id="matchedAmount">—</strong></div><div class="metric"><small>Unmatched payouts (bank dates covered)</small><strong id="unmatched">—</strong></div><div class="metric"><small>Ambiguous matches</small><strong id="ambiguous">—</strong></div></div><div id="reconDetails" class="muted" style="margin-top:12px"></div>
@@ -282,6 +313,7 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
 <section class="panel" id="planning"><div class="section-kicker">04 / LOOK AHEAD</div><h2>See your next 13 weeks before they happen</h2><p class="muted">Simplified fixed weekly estimates; commitments are paid in their selected week. Verify actual amounts and payment timing.</p><div class="grid"><div><label for="receipts">Expected weekly receipts ($)</label><input type="number" id="receipts" value="2500" min="0"></div><div><label for="payments">Expected weekly payments ($)</label><input type="number" id="payments" value="2100" min="0"></div><div><label for="commitment">One-time commitment ($)</label><input type="number" id="commitment" value="8000" min="0"></div><div><label for="due">Commitment due week (1–13)</label><input type="number" id="due" value="5" min="1" max="13"></div></div><div class="grid two" style="margin-top:16px"><div class="metric"><small>Projected closing cash</small><strong id="closing"></strong></div><div class="metric"><small>Lowest projected cash</small><strong id="low"></strong></div></div><div class="table-wrap"><table><thead><tr><th>Week</th><th>Receipts</th><th>Payments</th><th>Closing cash</th></tr></thead><tbody id="forecast"></tbody></table></div></section>
 <section class="panel" id="briefing"><div class="section-kicker">05 / YOUR WEEKLY READOUT</div><h2>Clarity you can act on</h2><div id="brief"></div><p class="muted">Not yet included: complete sales-to-bank reconciliation, refund adjustment, inventory cost/COGS, internal transfers, owner contributions, historical storage, or AI analysis. These are required for trustworthy financial statements.</p><a href="https://calendly.com/y-cavryon" target="_blank" rel="noopener" class="btn btn-primary">Apply for the founder pilot ↗</a></section></main><footer class="page-footer"><span>© Cavryon · Founder Financial Studio</span><span>Sample figures are fictional; real uploads are shown separately · Verify financial estimates</span></footer>
 <script src="/financial-health-core.js"></script>
+<script src="/financial-health-cash-categories.js"></script>
 <script src="/financial-health-payout.js"></script>
 <script src="/financial-health-recon-workbench.js"></script>
 <script src="/financial-health-monthly-review.js"></script>
@@ -748,6 +780,84 @@ $('reviewExport').addEventListener('click',()=>{
  const u=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=u;a.download='cavryon-month-end-'+latestMonthlyReport.month+'.csv';a.click();URL.revokeObjectURL(u);
 });
+const cashCategoryColors={
+ shopify:'#158c75','bofa-in':'#37bca4','other-in':'#91e1c4',
+ meta:'#c46e45','wire':'#df956f','bofa-out':'#efb68b','fees':'#a76547','other-out':'#f5d4b9'
+};
+let breakdownMonth='',breakdownCategory='';
+function renderCashBreakdown(months){
+ const values=months.map(month=>CavryonCashCategories.monthData(sources.bank,month));
+ const picker=$('cashMonthSelect'),previous=picker.value;
+ picker.replaceChildren();
+ const observed=values.filter(x=>x.available);
+ for(const row of observed){const option=document.createElement('option');option.value=row.month;option.textContent=row.month;picker.appendChild(option)}
+ if(!observed.length){
+  breakdownMonth='';$('cashBreakdownTotals').replaceChildren();$('cashBreakdownTransactions').textContent='No imported bank transactions to classify. Missing months are not treated as zero.';
+  $('cashBreakdownExport').disabled=true;return values;
+ }
+ breakdownMonth=observed.some(x=>x.month===previous)?previous:observed.at(-1).month;
+ picker.value=breakdownMonth;
+ breakdownCategory='';
+ renderCashBreakdownMonth(values);
+ return values;
+}
+function renderCashBreakdownMonth(months){
+ const month=$('cashMonthSelect').value;
+ const row=(months||[]).find(r=>r.month===month)||CavryonCashCategories.monthData(sources.bank,month);
+ const container=$('cashBreakdownTotals');container.replaceChildren();
+ if(!row.available)return;
+ $('cashBreakdownExport').disabled=false;
+ for(const group of [
+  {title:'Deposits · '+fmtExact(row.deposits),categories:row.inbound,kind:'in'},
+  {title:'Withdrawals · '+fmtExact(-row.withdrawals),categories:row.outbound,kind:'out'}
+ ]){
+  const col=document.createElement('div');col.className='cash-breakdown-col';
+  const h=document.createElement('h4');h.textContent=group.title;col.appendChild(h);
+  for(const cat of group.categories){
+   const button=document.createElement('button');button.className='cash-breakdown-line';button.type='button';
+   const swatch=document.createElement('span');swatch.className='cash-swatch';swatch.style.background=cashCategoryColors[cat.key];button.appendChild(swatch);
+   const name=document.createElement('span');name.className='cash-category-name';name.textContent=cat.label+' ('+cat.count+')';button.appendChild(name);
+   const amount=document.createElement('strong');amount.textContent=fmtExact(cat.total);button.appendChild(amount);
+   button.setAttribute('aria-label','Show '+cat.label+' transactions for '+row.month);
+   button.onclick=()=>showCashCategory(row.month,cat.key);
+   col.appendChild(button);
+  }
+  container.appendChild(col);
+ }
+ const disclaimer=document.createElement('p');disclaimer.className='cash-breakdown-warning';
+ disclaimer.textContent='BOFA deposits/transfers are not sales. Shopify bank deposits are payout receipts, not necessarily gross revenue. Meta and wire categories come from descriptions and require invoices/verification before treating them as expenses.';
+ container.appendChild(disclaimer);
+ if(breakdownCategory)showCashCategory(row.month,breakdownCategory);
+ else $('cashBreakdownTransactions').textContent='Select a category above or click a colored bar segment to see exact Mercury transactions.';
+}
+function showCashCategory(month,key){
+ const data=CavryonCashCategories.monthData(sources.bank,month);
+ const category=[...data.inbound,...data.outbound].find(x=>x.key===key);
+ if(!category)return;
+ breakdownCategory=key;const el=$('cashBreakdownTransactions');el.replaceChildren();
+ const title=document.createElement('h4');title.textContent=month+' · '+category.label+' · '+fmtExact(category.total)+' · '+category.count+' transaction(s)';
+ el.appendChild(title);
+ if(!category.count){const p=document.createElement('p');p.textContent='No transactions in this category.';el.appendChild(p);return}
+ const scroll=document.createElement('div');scroll.className='cash-scroll';
+ const table=document.createElement('table');const header=document.createElement('tr');
+ for(const name of ['Date','Mercury / bank description','Cash movement','Source page']){const th=document.createElement('th');th.textContent=name;header.appendChild(th)}
+ table.appendChild(header);
+ for(const r of category.rows){
+  const tr=document.createElement('tr');
+  for(const val of [r.day,r.description,fmtExact(r.amount),r.page===null?'Not available':String(r.page)]){
+   const td=document.createElement('td');td.textContent=val;tr.appendChild(td);
+  }
+  table.appendChild(tr);
+ }
+ scroll.appendChild(table);el.appendChild(scroll);
+}
+$('cashMonthSelect').addEventListener('change',()=>{breakdownCategory='';renderCashBreakdownMonth()});
+$('cashBreakdownExport').addEventListener('click',()=>{
+ if(!breakdownMonth)return;
+ const report=CavryonCashCategories.monthData(sources.bank,$('cashMonthSelect').value);
+ const content=CavryonCashCategories.csv(report),uri=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=uri;a.download='cavryon-cash-breakdown-'+report.month+'.csv';a.click();URL.revokeObjectURL(uri);
+});
 function renderBankCashFlow(ms){
  const hasBank=sources.bank.length>0;
  const shown=mercuryStatements.filter(x=>ms.includes(x.month));
@@ -765,9 +875,16 @@ function renderBankCashFlow(ms){
  $('bankNetLabel').textContent=hasBank?'Net cash movement ('+bankPeriod()+')':'Net cash movement';
  $('bankClosing').textContent=statementValidated?fmtExact(scoped.closing):'Not verified';
  $('bankClosingLabel').textContent=statementValidated?'Verified closing balance ('+scoped.asOf+')':'Statement closing balance';
+ const categorized=renderCashBreakdown(ms);
  const max=Math.max(1,...aggregates.flatMap(x=>[x.deposits,Math.abs(x.withdrawals)]));
+ const legend=$('cashBreakdownLegend');legend.replaceChildren();
+ for(const key of [...CavryonCashCategories.inbound,...CavryonCashCategories.outbound]){
+  const span=document.createElement('span'),swatch=document.createElement('i');swatch.className='cash-swatch';swatch.style.background=cashCategoryColors[key];
+  span.appendChild(swatch);span.appendChild(document.createTextNode(CavryonCashCategories.labels[key]));legend.appendChild(span);
+ }
  const chart=$('bankCashChart');chart.replaceChildren();
  for(const month of aggregates){
+  const group=categorized.find(x=>x.month===month.month);
   const card=document.createElement('div');card.className='bank-month'+(month.available?'':' missing');
   const title=document.createElement('span');title.className='bank-month-title';title.textContent=month.month;card.appendChild(title);
   if(!month.available){
@@ -778,8 +895,25 @@ function renderBankCashFlow(ms){
     const column=document.createElement('div');column.className='bank-bar-column';
     const label=document.createElement('span');label.className='bank-bar-label';label.textContent=fmtCompact(item.value);
     label.title=item.label+': '+fmtExact(item.kind==='out'?-item.value:item.value);
-    const bar=document.createElement('div');bar.className='bank-bar '+item.kind;bar.style.height=Math.max(2,120*item.value/max)+'px';
-    bar.title=label.title;bar.setAttribute('role','img');bar.setAttribute('aria-label',label.title);
+    const bar=document.createElement('div');bar.className='bank-bar '+item.kind+' stacked';
+    bar.style.height=Math.max(2,120*item.value/max)+'px';
+    bar.title=label.title;
+    const categories=item.kind==='in'?group.inbound:group.outbound;
+    for(const cat of categories){
+     if(cat.total<=0)continue;
+     const seg=document.createElement('button');seg.type='button';seg.className='bank-bar-segment';
+     seg.style.height=(100*cat.total/item.value)+'%';seg.style.background=cashCategoryColors[cat.key];
+     seg.title=cat.label+': '+fmtExact(cat.total)+' ('+cat.count+' transactions)';
+     seg.setAttribute('aria-label',month.month+' '+cat.label+': '+fmtExact(cat.total));
+     seg.onclick=()=>{
+      $('cashMonthSelect').value=month.month;
+      breakdownMonth=month.month;breakdownCategory='';
+      renderCashBreakdownMonth(categorized);
+      showCashCategory(month.month,cat.key);
+      $('cashBreakdownDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+     };
+     bar.appendChild(seg);
+    }
     column.appendChild(label);column.appendChild(bar);pair.appendChild(column);
    }
    card.appendChild(pair);
