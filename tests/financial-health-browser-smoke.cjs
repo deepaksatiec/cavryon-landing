@@ -64,6 +64,24 @@ const { chromium } = require('playwright');
       throw new Error('Cash breakdown export file missing');
     if((await page.locator('#bankCashChart .bank-bar-segment').count())!==2)
       throw new Error('Expected two segmented bank chart categories');
+    await page.locator('#cashBreakdownTotals').getByRole('button',{name:/Show Other \/ unclassified withdrawals/}).click();
+    await page.locator('#cashBreakdownTransactions input[aria-label^="Custom category for"]').fill('Shipping');
+    await page.locator('#cashBreakdownTransactions input[type=checkbox]').check();
+    await page.locator('#cashBreakdownTransactions button[aria-label^="Save custom category"]').click();
+    if(!(await page.locator('#cashBreakdownTotals').innerText()).includes('Shipping (custom) (1)'))
+      throw new Error('Custom cash category not shown in withdrawal summary');
+    if((await page.locator('#bankWithdrawals').innerText())!=='-$55.00')
+      throw new Error('Custom classification changed original bank withdrawal amount');
+    const secondTab=await page.context().newPage();
+    await secondTab.goto('http://127.0.0.1:8765/financial-health.html',{waitUntil:'load'});
+    await secondTab.locator('#bank').setInputFiles({
+      name:'same-bank.csv',mimeType:'text/csv',
+      buffer:Buffer.from('date,description,amount\n2026-12-01,SHOPIFY PAYOUT,225.00\n2026-12-02,SHIPPING,-55.00')
+    });
+    await secondTab.waitForFunction(()=>document.getElementById('bankWithdrawals').textContent.includes('55.00'));
+    if(!(await secondTab.locator('#cashBreakdownTotals').innerText()).includes('Shipping (custom) (1)'))
+      throw new Error('Remembered custom rule not restored from this browser');
+    await secondTab.close();
 
   }
   if(id==='shopify'&&(await page.locator('#adspend').innerText())!=='Not uploaded')
@@ -234,6 +252,8 @@ const { chromium } = require('playwright');
  const fs=require('node:fs');
  const backup=fs.readFileSync(await reviewBackup.path());
  if(!backup.toString().includes('cavryon-review-memory'))throw new Error('Review backup export format invalid');
+ if(!backup.toString().includes('"customCash"')||!backup.toString().includes('Shipping'))
+  throw new Error('Custom category or recurring rule missing from review backup');
  await page.locator('#reviewBackupInput').setInputFiles({
   name:'saved-review.json',mimeType:'application/json',buffer:backup
  });
