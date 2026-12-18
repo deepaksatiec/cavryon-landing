@@ -2,6 +2,7 @@
    Imported decisions are suggestions only: no auto-approval or bank edits. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;root.CavryonReviewMemory=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
+function requireChangeMemory(){if(typeof require==='function')return require('./financial-health-change-memory.js');throw Error('Change memory model unavailable')}
 const classifications=new Set(['Unclassified','Advertising charge — confirm invoice','Inventory / supplier — confirm invoice','Transfer / owner funding','Bank fee','Operating expense — confirm invoice','Other / needs investigation']);
 function normalizeMerchant(desc){
  const s=String(desc||'').toUpperCase().replace(/\d{4,}/g,' ').replace(/[•*]+/g,' ').replace(/\s+/g,' ').trim();
@@ -11,7 +12,8 @@ function normalizeMerchant(desc){
 }
 function cents(n){return Math.round(Number(n)*100)}
 function fingerprint(row){return [row.month,row.date,cents(row.amount),normalizeMerchant(row.description),String(row.description||'').trim().toUpperCase().slice(0,100)].join('|')}
-function pack({cases=[],decisions=[],rows=[],customCash={assignments:[],rules:[]}}){
+function pack({cases=[],decisions=[],rows=[],customCash={assignments:[],rules:[]},changeNotes=[]}){
+ const safeChangeNotes=(typeof CavryonChangeMemory!=='undefined'?CavryonChangeMemory:requireChangeMemory()).validate(changeNotes);
  const lookup=new Map(rows.map(x=>[x.id,x]));
  const evidence=[];
  for(const [id,decision] of decisions){
@@ -24,7 +26,7 @@ function pack({cases=[],decisions=[],rows=[],customCash={assignments:[],rules:[]
  const sanitizedCases=cases.filter(c=>c&&/^\d{4}-\d{2}$/.test(c.month)&&['marketing','supplier'].includes(c.category))
  .map(c=>({month:c.month,category:c.category,owner:String(c.owner||'').slice(0,100),resolution:String(c.resolution||'').slice(0,500),
    priorStatus:c.status,priorHistory:(c.history||[]).slice(-30).map(h=>({from:String(h.from||''),to:String(h.to||''),at:String(h.at||''),decision:String(h.decision||'').slice(0,500)}))}));
- return JSON.stringify({format:'cavryon-review-memory',version:1,exportedAt:new Date().toISOString(),cases:sanitizedCases,evidence,customCash},null,2);
+ return JSON.stringify({format:'cavryon-review-memory',version:1,exportedAt:new Date().toISOString(),cases:sanitizedCases,evidence,customCash,changeNotes:safeChangeNotes},null,2);
 }
 function unpack(text){
  if(typeof text!=='string'||text.length>2_000_000)throw Error('Invalid or excessively large review backup');
@@ -41,7 +43,7 @@ function unpack(text){
   if(!c||!/^\d{4}-\d{2}$/.test(c.month)||!['marketing','supplier'].includes(c.category))throw Error('Invalid saved case');
   cases.push({month:c.month,category:c.category,owner:String(c.owner||'').slice(0,100),resolution:String(c.resolution||'').slice(0,500),priorStatus:String(c.priorStatus||''),priorHistory:Array.isArray(c.priorHistory)?c.priorHistory.slice(-30):[]});
  }
- return {evidence,cases,customCash:data.customCash??{assignments:[],rules:[]}};
+ return {evidence,cases,customCash:data.customCash??{assignments:[],rules:[]},changeNotes:(typeof CavryonChangeMemory!=='undefined'?CavryonChangeMemory:requireChangeMemory()).validate(data.changeNotes??[])};
 }
 function candidates(row,prior){
  const merchant=normalizeMerchant(row.description);
