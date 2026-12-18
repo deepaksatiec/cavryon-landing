@@ -747,8 +747,8 @@ function renderCashMonthlyChanges(month){
   const evidence=document.createElement('p');evidence.className='muted';evidence.style.fontSize='12px';
   evidence.textContent=item.previousCount+' prior-month and '+item.currentCount+' current-month source row(s). Click to inspect underlying transactions.';
   entry.appendChild(label);entry.appendChild(values);entry.appendChild(evidence);
-  const existing=CavryonChangeMemory.current(cashChangeNotes,diff.month,item.key,item.direction);
-  const past=CavryonChangeMemory.prior(cashChangeNotes,diff.month,item.key,item.direction);
+  const existing=fictional?null:CavryonChangeMemory.current(cashChangeNotes,diff.month,item.key,item.direction);
+  const past=fictional?null:CavryonChangeMemory.prior(cashChangeNotes,diff.month,item.key,item.direction);
   if(past){
    const history=document.createElement('div');history.className='source-status';history.style.margin='10px 0';
    const previousTitle=document.createElement('strong');previousTitle.textContent='Previous review · '+past.month+' · '+past.owner;
@@ -765,6 +765,7 @@ function renderCashMonthlyChanges(month){
   note.setAttribute('aria-label','Investigation note for '+item.label);
   const save=document.createElement('button');save.type='button';save.className='btn btn-primary';save.textContent='Save investigation note';
   const feedback=document.createElement('p');feedback.className='muted';feedback.setAttribute('role','status');
+  if(fictional){save.disabled=true;feedback.textContent='Upload real bank statements before saving lasting investigation notes. Sample data will not populate decision memory.';}
   save.onclick=()=>{
    try{
     cashChangeNotes=CavryonChangeMemory.save(cashChangeNotes,{month:diff.month,key:item.key,direction:item.direction,label:item.label,owner:owner.value,note:note.value});
