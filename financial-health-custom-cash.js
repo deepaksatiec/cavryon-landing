@@ -37,9 +37,6 @@ function assign(state,row,ordinal,label,remember=false){
  if(remember){
   if(normalize(row.description).length<4)throw Error('Bank description is too vague to remember for future months');
   rules.push({key:ruleKey(row),label:label.trim()});
- }else{
-  const existing=base.rules.find(x=>x.key===ruleKey(row));
-  if(existing)rules.push(existing);
  }
  return validateState({assignments,rules});
 }
