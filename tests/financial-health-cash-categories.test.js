@@ -76,3 +76,31 @@ test('remembered exact-description rule applies to following month, but not othe
  assert.equal(next.outbound.find(x=>x.label==='Software (custom)').total,42);
  assert.equal(next.outbound.find(x=>x.key==='other-out').total,50);
 });
+
+test('cash CSV provides category provenance and stable import row references',()=>{
+ global.CavryonCustomCash=require('../financial-health-custom-cash.js');
+ const manual={date:'2026-11',day:'2026-11-03',amount:-25,description:'Local courier',source:'mercury-Nov.pdf',page:2};
+ const rememberedSource={date:'2026-10',day:'2026-10-02',amount:-40,description:'Cloud platform monthly'};
+ const repeated={date:'2026-11',day:'2026-11-09',amount:-45,description:'Cloud platform monthly',source:'mercury-Nov.pdf',page:3};
+ const automatic={date:'2026-11',day:'2026-11-10',amount:120,description:'Shopify ACH CREDIT',source:'mercury-Nov.pdf',page:3};
+ let state=global.CavryonCustomCash.assign({assignments:[],rules:[]},manual,0,'Shipping',false);
+ state=global.CavryonCustomCash.assign(state,rememberedSource,0,'Software',true);
+ const report=C.monthData([manual,repeated,automatic],'2026-11',state);
+ const lines=C.csv(report).split('\r\n').map(x=>x.match(/("(?:[^"]|"")*"(?:,|$))/g)?.map(y=>y.replace(/,$/,'').slice(1,-1).replace(/""/g,'"')));
+ const header=lines[0],records=lines.slice(1);
+ const byDescription=description=>{
+  const row=records.find(x=>x[header.indexOf('description')]===description);
+  return Object.fromEntries(header.map((key,i)=>[key,row?.[i]]));
+ };
+ assert.equal(records.length,3);
+ assert.equal(byDescription('Local courier').classification_origin,'manual');
+ assert.equal(byDescription('Local courier').bank_row_index,'0');
+ assert.equal(byDescription('Local courier').page,'2');
+ assert.equal(byDescription('Local courier').category_key,'custom-out::Shipping');
+ assert.equal(byDescription('Cloud platform monthly').classification_origin,'remembered');
+ assert.equal(byDescription('Cloud platform monthly').bank_row_index,'1');
+ assert.equal(byDescription('Shopify ACH CREDIT').classification_origin,'description');
+ assert.equal(byDescription('Shopify ACH CREDIT').bank_row_index,'2');
+ assert.equal(byDescription('Shopify ACH CREDIT').category_key,'shopify');
+ assert.equal(report.net,50);
+});
