@@ -877,13 +877,38 @@ function showCashCategory(month,key){
  if(!category.count){const p=document.createElement('p');p.textContent='No transactions in this category.';el.appendChild(p);return}
  const scroll=document.createElement('div');scroll.className='cash-scroll';
  const table=document.createElement('table');const header=document.createElement('tr');
- for(const name of ['Date','Mercury / bank description','Cash movement','Source page','Custom category']){const th=document.createElement('th');th.textContent=name;header.appendChild(th)}
+ for(const name of ['Date','Mercury / bank description','Cash movement','Source page','Classification details','Custom category']){const th=document.createElement('th');th.textContent=name;header.appendChild(th)}
  table.appendChild(header);
  for(const r of category.rows){
   const tr=document.createElement('tr');
   for(const val of [r.day,r.description,fmtExact(r.amount),r.page===null?'Not available':String(r.page)]){
    const td=document.createElement('td');td.textContent=val;tr.appendChild(td);
   }
+  const detailsCell=document.createElement('td');
+  const details=document.createElement('details');
+  const detailsToggle=document.createElement('summary');detailsToggle.textContent='View details';
+  detailsToggle.setAttribute('aria-label','View classification details for '+r.day+' '+r.description);
+  details.appendChild(detailsToggle);
+  const detailLines=[
+   ['Category',category.label],
+   ['How classified',r.classificationOrigin==='manual'?'Manually assigned in this browser':r.classificationOrigin==='remembered'?'Remembered exact-description rule':'Suggested from the bank description'],
+   ['Original transaction',r.day+' · '+r.description+' · '+fmtExact(r.amount)],
+   ['Source',r.source||'Bank import'],
+   ['Source page',r.page===null?'Not available':String(r.page)],
+   ['Imported row reference',String(r.index)],
+   ['Duplicate reference',String(r.ordinal)]
+  ];
+  if(r.classificationOrigin==='remembered')detailLines.push(['Rule', 'Same cash direction and normalized bank description; rule remains editable']);
+  const detailsList=document.createElement('dl');
+  detailsList.style.cssText='min-width:240px;white-space:normal;line-height:1.6;margin:9px 0';
+  for(const [name,value] of detailLines){
+   const label=document.createElement('dt');label.textContent=name;label.style.fontWeight='700';
+   const valueNode=document.createElement('dd');valueNode.textContent=value;valueNode.style.margin='0 0 7px';
+   detailsList.appendChild(label);detailsList.appendChild(valueNode);
+  }
+  const caveat=document.createElement('p');caveat.textContent='Cash classification is not an accounting approval or verification of revenue/expense.';caveat.className='muted';caveat.style.whiteSpace='normal';
+  details.appendChild(detailsList);details.appendChild(caveat);
+  detailsCell.appendChild(details);tr.appendChild(detailsCell);
   if(key==='other-in'||key==='other-out'||key.startsWith('custom-')){
    const original=sources.bank[r.index];
    const td=document.createElement('td'),tools=document.createElement('div');tools.className='cash-custom-tools';
