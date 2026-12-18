@@ -330,6 +330,7 @@ th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{backgro
 <script src="/financial-health-core.js"></script>
 <script src="/financial-health-cash-categories.js"></script>
 <script src="/financial-health-cash-change.js"></script>
+<script src="/financial-health-change-memory.js"></script>
 <script src="/financial-health-custom-cash.js"></script>
 <script src="/financial-health-payout.js"></script>
 <script src="/financial-health-recon-workbench.js"></script>
@@ -715,6 +716,13 @@ function appendInvestigation(card,category,proof){
  panel.appendChild(actions);panel.appendChild(feedback);panel.appendChild(history);
  wrap.appendChild(toggle);wrap.appendChild(panel);card.appendChild(wrap);
 }
+const CHANGE_MEMORY_STORAGE_KEY='cavryon.cashChangeNotes.v1';
+let cashChangeNotes=[];
+try{cashChangeNotes=CavryonChangeMemory.validate(JSON.parse(localStorage.getItem(CHANGE_MEMORY_STORAGE_KEY)||'[]'))}catch(e){cashChangeNotes=[]}
+function persistCashChangeNotes(){
+ try{localStorage.setItem(CHANGE_MEMORY_STORAGE_KEY,JSON.stringify(cashChangeNotes));return true}
+ catch(e){return false}
+}
 function renderCashMonthlyChanges(month){
  const area=$('cashMonthlyChangesBody');area.replaceChildren();
  const current=CavryonCashCategories.monthData(sources.bank,month,customCashState);
@@ -739,6 +747,37 @@ function renderCashMonthlyChanges(month){
   const evidence=document.createElement('p');evidence.className='muted';evidence.style.fontSize='12px';
   evidence.textContent=item.previousCount+' prior-month and '+item.currentCount+' current-month source row(s). Click to inspect underlying transactions.';
   entry.appendChild(label);entry.appendChild(values);entry.appendChild(evidence);
+  const existing=CavryonChangeMemory.current(cashChangeNotes,diff.month,item.key,item.direction);
+  const past=CavryonChangeMemory.prior(cashChangeNotes,diff.month,item.key,item.direction);
+  if(past){
+   const history=document.createElement('div');history.className='source-status';history.style.margin='10px 0';
+   const previousTitle=document.createElement('strong');previousTitle.textContent='Previous review · '+past.month+' · '+past.owner;
+   const priorText=document.createElement('p');priorText.style.margin='6px 0';priorText.style.whiteSpace='pre-wrap';priorText.textContent=past.note;
+   const reminder=document.createElement('small');reminder.textContent='Historical context only. Recheck the new month; previous notes are not automatic approvals.';
+   history.appendChild(previousTitle);history.appendChild(priorText);history.appendChild(reminder);entry.appendChild(history);
+  }
+  const notePanel=document.createElement('details');notePanel.style.margin='10px 0';
+  const opener=document.createElement('summary');opener.textContent=existing?'Edit this month’s investigation note':'Record an investigation note';notePanel.appendChild(opener);
+  const owner=document.createElement('input');owner.type='text';owner.maxLength=100;owner.placeholder='Reviewer name';owner.value=existing?.owner||'';
+  owner.setAttribute('aria-label','Reviewer for '+item.label);
+  const note=document.createElement('textarea');note.rows=3;note.maxLength=600;note.style.cssText='display:block;width:100%;margin:9px 0;padding:10px;border:1px solid #cbd8ed;border-radius:9px;font:inherit;white-space:pre-wrap';
+  note.placeholder='What changed, what evidence did you inspect, and what still needs checking?';note.value=existing?.note||'';
+  note.setAttribute('aria-label','Investigation note for '+item.label);
+  const save=document.createElement('button');save.type='button';save.className='btn btn-primary';save.textContent='Save investigation note';
+  const feedback=document.createElement('p');feedback.className='muted';feedback.setAttribute('role','status');
+  save.onclick=()=>{
+   try{
+    cashChangeNotes=CavryonChangeMemory.save(cashChangeNotes,{month:diff.month,key:item.key,direction:item.direction,label:item.label,owner:owner.value,note:note.value});
+    feedback.textContent=persistCashChangeNotes()?'Saved in this browser. Export a review backup to carry it elsewhere.':'Saved in this tab only. Browser storage is unavailable; export your review backup.';
+    renderCashMonthlyChanges(diff.month);
+   }catch(err){feedback.textContent='Not saved: '+err.message}
+  };
+  notePanel.appendChild(owner);notePanel.appendChild(note);notePanel.appendChild(save);notePanel.appendChild(feedback);entry.appendChild(notePanel);
+  if(existing){
+   const stored=document.createElement('p');stored.className='muted';stored.style.whiteSpace='pre-wrap';
+   stored.textContent='Current-month note by '+existing.owner+': '+existing.note;
+   entry.appendChild(stored);
+  }
   for(const target of [{month:diff.previousMonth,label:'View previous transactions',rows:item.previousRows},{month:diff.month,label:'View current transactions',rows:item.currentRows}]){
    if(!target.rows.length)continue;
    const button=document.createElement('button');button.type='button';button.className='btn';button.style.margin='4px 8px 0 0';button.textContent=target.label;
@@ -815,11 +854,11 @@ function snapshotEvidenceRows(){
 }
 $('reviewBackupExport').addEventListener('click',()=>{
  const snapshot=CavryonReviewMemory.pack({
-   cases:[...investigationCases.values()],decisions:[...evidenceDecisions.entries()],rows:snapshotEvidenceRows(),customCash:customCashState
+   cases:[...investigationCases.values()],decisions:[...evidenceDecisions.entries()],rows:snapshotEvidenceRows(),customCash:customCashState,changeNotes:cashChangeNotes
  });
  const link=URL.createObjectURL(new Blob([snapshot],{type:'application/json;charset=utf-8'}));
  const a=document.createElement('a');a.href=link;a.download='cavryon-review-backup.json';a.click();URL.revokeObjectURL(link);
- $('reviewMemoryMessage').textContent='Review backup downloaded. Keep it securely: it contains draft classifications, notes and case decisions, but not complete bank transaction files.';
+ $('reviewMemoryMessage').textContent='Review backup downloaded. Keep it securely: it contains draft classifications, category investigation notes and case decisions, but not complete bank transaction files.';
 });
 $('reviewBackupInput').addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';if(!file)return;
@@ -828,7 +867,8 @@ $('reviewBackupInput').addEventListener('change',async e=>{
   const restored=CavryonReviewMemory.unpack(await file.text());
   restoredReviewMemory=restored;
   customCashState=CavryonCustomCash.validateState(restored.customCash);
-  saveCustomCash();
+  cashChangeNotes=CavryonChangeMemory.validate(restored.changeNotes||[]);
+  saveCustomCash();persistCashChangeNotes();
   $('reviewMemoryMessage').textContent='Loaded '+restored.evidence.length+' prior evidence decision(s) and '+restored.cases.length+' case(s). Open a finding to apply individual suggestions; none were automatically marked reviewed or closed.';
   renderMonthlyReview();renderBankCashFlow(bankMonths());
  }catch(err){$('reviewMemoryMessage').textContent='Review backup rejected: '+err.message}
