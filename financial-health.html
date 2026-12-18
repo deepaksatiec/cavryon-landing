@@ -1,0 +1,1222 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Financial Health | Cavryon Founder Pilot</title><meta name="description" content="Explore cash, sales, ad spend, and cash planning from CSV exports or reviewed text-based bank PDF statements."><style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{font-family:'DM Sans',system-ui,sans-serif;color:#eaf0ff;background:#070e1c;--muted:#97aac9;--border:rgba(161,188,241,.14);--card:rgba(19,32,57,.78);--cyan:#70dfdc;--violet:#a89aff;--mint:#7ae1af}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 87% -10%,rgba(105,95,237,.21),transparent 42%),radial-gradient(ellipse at 8% 6%,rgba(42,167,189,.15),transparent 35%),#080e1c}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.11;background-image:linear-gradient(rgba(198,220,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(198,220,255,.11) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(to bottom,#000,transparent 76%)}
+a{color:#a9dfff}button,input{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.sitebar,main,.page-footer{position:relative;z-index:1}
+.sitebar{height:80px;border-bottom:1px solid rgba(184,200,248,.11);background:rgba(7,13,26,.67);backdrop-filter:blur(18px);position:sticky;top:0;z-index:10}
+.nav-inner{max-width:1230px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px;height:100%;padding:0 30px}
+.logo{display:flex;align-items:center;gap:12px;color:white!important;text-decoration:none;font-family:Manrope,sans-serif;font-size:23px;font-weight:800;letter-spacing:-1px}
+.logo-mark{display:grid;place-items:center;width:37px;height:37px;color:#091323;background:linear-gradient(135deg,#9ff8e5,#82a0ff);border-radius:12px;box-shadow:0 0 28px rgba(109,223,224,.22);font-size:22px;font-weight:900}
+.navlinks{display:flex;gap:25px;align-items:center}.navlinks a{font-size:13px;color:#b6c4de;text-decoration:none;font-weight:700}.navlinks a:hover{color:#fff}
+.nav-tag,.eyebrow,.section-kicker{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:#a5dff0;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.nav-tag{border:1px solid rgba(112,223,220,.25);padding:9px 12px;border-radius:50px;background:rgba(60,194,198,.07);letter-spacing:.035em;text-transform:none}
+.status-dot{height:7px;width:7px;background:#7ae1af;border-radius:50%;box-shadow:0 0 10px #7ae1af}
+main{max-width:1220px;margin:auto;padding:0 30px 70px}
+.hero{padding:75px 0 45px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.7fr);gap:52px;align-items:center}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;letter-spacing:-.045em}h1{font-size:clamp(42px,5.2vw,76px);line-height:1.075;margin:15px 0 22px;max-width:780px;font-weight:800}
+h1 .gradient{background:linear-gradient(100deg,#8ae7d8 10%,#abc6ff 52%,#cbb5ff 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:17px;color:#a9bbd6;max-width:630px;line-height:1.75}
+.hero-cta{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:27px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(168,197,255,.16);border-radius:12px;padding:12px 17px;background:#1a2c4b;color:white;cursor:pointer;font-size:13px;font-weight:800;transition:transform .16s,border-color .16s,box-shadow .16s;text-decoration:none!important}
+.btn:hover{transform:translateY(-2px);border-color:rgba(167,224,240,.55);box-shadow:0 9px 30px rgba(53,117,196,.18)}
+.btn-primary{background:linear-gradient(120deg,#7be2d8,#92b4ff);color:#091427;border:0;box-shadow:0 12px 38px rgba(104,172,230,.19)}.btn-ghost{background:transparent}
+.hero-visual{border:1px solid rgba(172,199,250,.21);background:linear-gradient(150deg,rgba(30,56,93,.9),rgba(16,27,47,.92));padding:25px;border-radius:23px;box-shadow:0 28px 85px rgba(0,0,0,.35);transform:rotate(2deg);position:relative;overflow:hidden}
+.hero-visual::after{content:'';position:absolute;width:210px;height:210px;right:-110px;top:-130px;background:#70dfdc;filter:blur(70px);opacity:.14;pointer-events:none}
+.hero-vtop{display:flex;justify-content:space-between;align-items:center;gap:12px}.hero-vtop span{font-size:11px;color:#b8c8e6}.hero-pill{font-size:11px;border:1px solid rgba(122,225,175,.4);padding:5px 9px;border-radius:50px;color:#91f0c8}
+.hero-vnum{font-family:Manrope;font-size:43px;font-weight:800;letter-spacing:-.05em;margin:14px 0 5px}.hero-vcaption{font-size:12px;color:#95accd}
+.hero-spark{width:100%;height:84px;margin-top:27px}
+.hero-vbottom{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}.hero-vbottom span{background:rgba(131,166,220,.13);border:1px solid rgba(131,166,220,.14);padding:7px 9px;border-radius:8px;color:#c6d8f3;font-size:11px}
+.notice{margin:7px 0 25px;border:1px solid rgba(229,191,125,.24);background:rgba(147,103,45,.08);color:#e8cf9a;border-radius:12px;padding:13px 17px;line-height:1.6;font-size:12px}
+.panel{background:linear-gradient(150deg,rgba(23,38,65,.88),rgba(13,25,45,.87));border:1px solid var(--border);border-radius:22px;padding:29px;margin:22px 0;box-shadow:0 10px 45px rgba(0,0,0,.1);position:relative;overflow:hidden}
+.panel::after{content:'';position:absolute;left:29px;right:29px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(145,220,250,.27),transparent);pointer-events:none}
+.section-kicker{color:#8de0db;margin-bottom:10px}.panel h2{font-size:25px;margin:0 0 9px;color:#f3f7ff}.panel>p{line-height:1.7}
+.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric{min-width:0;background:linear-gradient(145deg,rgba(31,54,88,.95),rgba(21,37,65,.92));border:1px solid rgba(137,166,221,.17);padding:23px 19px;border-radius:16px;position:relative;overflow:hidden}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(112,223,220,.7),transparent)}
+.metric small{font-size:12px;line-height:1.6;display:block;color:#b6c9e6}.metric strong{display:block;margin:13px 0 1px;font-family:Manrope,sans-serif;font-size:clamp(21px,2.1vw,30px);letter-spacing:-.05em;color:#fff;overflow-wrap:anywhere}
+.metric:nth-child(2)::before{background:linear-gradient(90deg,#aea0ff,transparent)}.metric:nth-child(3)::before{background:linear-gradient(90deg,#f0bd7b,transparent)}
+.metric:nth-child(4)::before{background:linear-gradient(90deg,#83b8fa,transparent)}
+.input-card{padding:17px 17px 20px;background:rgba(10,23,42,.63);border:1px solid rgba(139,172,225,.15);border-radius:14px;transition:border-color .15s}.input-card:hover{border-color:rgba(112,223,220,.34)}
+input{display:block;background:rgba(5,14,29,.8);color:#f4f8ff;border:1px solid rgba(130,161,212,.28);border-radius:9px;padding:13px;width:100%;margin-top:9px;font-size:13px}
+input::file-selector-button{border:0;background:#253f65;color:#e8f2ff;border-radius:6px;padding:8px 11px;margin-right:12px;font:inherit;font-weight:700;cursor:pointer}
+label{font-size:12px;color:#cbdaf4;line-height:1.55;font-weight:700}
+.upload-controls{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 25px}.source-status{margin-top:17px;padding:12px 15px;border-radius:10px;background:rgba(6,14,29,.46);border:1px solid rgba(132,164,218,.15);font-size:12px;line-height:1.6}
+.chart-card{padding:22px;border:1px solid rgba(139,172,225,.13);border-radius:16px;background:rgba(8,19,38,.46);margin:22px 0}.chart-legend{display:flex;align-items:center;gap:17px;flex-wrap:wrap;margin:10px 0;font-size:12px;color:#aabfdd}.legend-dot{display:inline-block;width:9px;height:9px;background:#7c98fb;border-radius:3px;margin-right:7px}.legend-dot.gold{background:#e5b16e}
+.bars{display:flex;align-items:flex-end;min-height:205px;gap:16px;padding:25px 4px 7px;border-bottom:1px solid rgba(146,168,204,.15)}
+.m{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;text-align:center;font-size:11px;color:#97b0d1}
+.b,.a{border-radius:7px 7px 2px 2px;transition:height .25s}.b{background:linear-gradient(180deg,#a2acff,#6378e8);box-shadow:0 0 17px rgba(113,136,246,.13)}.a{background:linear-gradient(180deg,#f6d49b,#c88949)}
+.warn{background:rgba(221,167,80,.08);border:1px solid rgba(221,167,80,.24);border-left:3px solid #e4b46e;border-radius:12px;padding:16px;color:#e8cfa7;line-height:1.65;font-size:12px}
+#reconDetails,#brief{padding:18px;border-radius:12px;background:rgba(9,23,42,.5);border:1px solid rgba(155,185,228,.12);line-height:1.8;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;border-bottom:1px solid rgba(147,169,216,.11);padding:14px 13px;white-space:nowrap}th{color:#90a6c6;font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.07em}tbody tr:hover{background:rgba(140,170,232,.07)}td:last-child{color:#d4fff3;font-weight:700}
+.table-wrap{overflow:auto;border-radius:12px;border:1px solid rgba(140,170,232,.14);margin-top:19px}
+.page-footer{max-width:1220px;margin:auto;padding:20px 30px 45px;border-top:1px solid rgba(155,185,228,.12);color:#8ba3c5;font-size:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:940px){.hero{grid-template-columns:1fr;padding:45px 0 25px}.hero-visual{max-width:520px;transform:none}.navlinks{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){main{padding:0 15px 40px}.nav-inner{padding:0 15px}.nav-tag{display:none}.hero{gap:25px}.hero p{font-size:15px}.panel{padding:18px;border-radius:18px}.panel::after{left:18px;right:18px}.grid,.grid.two{grid-template-columns:1fr}.metric{padding:19px}.bars{gap:8px}.hero-vnum{font-size:35px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.b,.a{transition:none}}
+
+
+/* Light premium treatment: visually consistent with Cavryon's main website. */
+:root{color:#101b31;background:#f7f9ff;--muted:#63738c;--border:rgba(55,85,140,.14);--card:#fff;--cyan:#2778de;--violet:#7464d8;--mint:#18a886}
+body{background:radial-gradient(ellipse at 85% 0%,rgba(123,153,248,.17),transparent 47%),radial-gradient(ellipse at 3% 20%,rgba(80,210,181,.10),transparent 38%),#f7f9ff;color:#14223b}
+body::before{opacity:.18;background-image:linear-gradient(rgba(77,116,187,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(77,116,187,.09) 1px,transparent 1px)}
+a{color:#245dd0}
+.sitebar{background:rgba(255,255,255,.88);border-color:rgba(48,80,144,.12);box-shadow:0 3px 24px rgba(31,64,125,.04)}
+.logo{color:#172747!important}.logo-mark{color:white;background:linear-gradient(135deg,#2465da,#44bea9);box-shadow:0 7px 20px rgba(47,101,195,.16)}
+.navlinks a{color:#526481}.navlinks a:hover{color:#1b5ad6}
+.nav-tag{background:#effaf7;border-color:#cfebe3;color:#247e70}.status-dot{background:#2fbf94;box-shadow:0 0 0 4px rgba(47,191,148,.1)}
+.eyebrow,.section-kicker{color:#2965cb}
+h1,h2,h3{color:#12213d}
+h1 .gradient{background:linear-gradient(96deg,#2868e3,#5b67d7 70%,#19a98d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#53637c}
+.btn{background:white;color:#1c3765;border-color:#d7e1f1;box-shadow:0 2px 8px rgba(52,84,130,.03)}
+.btn:hover{border-color:#8facdf;box-shadow:0 10px 25px rgba(52,84,130,.10)}
+.btn-primary{background:linear-gradient(110deg,#255ee0,#387bea);color:white;box-shadow:0 10px 27px rgba(47,103,205,.21)}
+.btn-ghost{background:#fff;color:#2855a2;border-color:#d8e1ee}
+.hero-visual{background:linear-gradient(145deg,#fff,#eef4ff);border-color:#d7e2f3;box-shadow:0 26px 60px rgba(48,78,125,.13)}
+.hero-visual::after{background:#a7c6fa;opacity:.22}
+.hero-vtop span{color:#637899}.hero-pill{color:#178c72;background:#e8faf3;border-color:#c8eada}
+.hero-vnum{color:#1a2e51}.hero-vcaption{color:#68809f}
+.hero-vbottom span{background:#f0f5fd;border:1px solid #dbe6f5;color:#4f6688}
+.notice{color:#86632b;background:#fff9ec;border-color:#f2dfb7}
+.panel{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(248,251,255,.98));border-color:#e2e9f5;box-shadow:0 14px 42px rgba(34,67,116,.065)}
+.panel::after{background:linear-gradient(90deg,transparent,#cadcf7,transparent)}
+.panel h2{color:#182a48}
+.muted,small{color:#677b99}
+.metric{background:linear-gradient(150deg,#ffffff,#f5f8fe);border-color:#e1e9f5}
+.metric::before{background:linear-gradient(90deg,#369ac6,transparent)}
+.metric:nth-child(2)::before{background:linear-gradient(90deg,#8879e5,transparent)}
+.metric:nth-child(3)::before{background:linear-gradient(90deg,#e3a856,transparent)}
+.metric:nth-child(4)::before{background:linear-gradient(90deg,#6b9bdf,transparent)}
+.metric small{color:#5d708e}.metric strong{color:#172946}
+.input-card{background:#f8faff;border-color:#e1eaf7}.input-card:hover{border-color:#aac6ec}
+input{background:white;color:#172946;border-color:#cad8e9}
+input::file-selector-button{background:#eaf1fd;color:#2d5eb0}
+label{color:#405577}
+.source-status{background:#f3f7fc;border-color:#dfebf7;color:#4f6381}
+.chart-card{background:#fafcff;border-color:#e0e9f5}
+.chart-legend{color:#617792}.bars{border-color:#dbe5f2}.m{color:#657b99}
+.warn{background:#fff9ee;color:#81622d;border-color:#f1d9aa;border-left-color:#e0a34b}
+#reconDetails,#brief{background:#f8faff;color:#4b6081;border-color:#e1eaf5}
+.table-wrap{border-color:#e0e9f5}
+th,td{border-color:#e8eef6;color:#384c68}th{color:#71839f}tbody tr:hover{background:#f1f6ff}td:last-child{color:#18866f}
+.page-footer{border-color:#dce6f3;color:#7084a1}
+
+/* Explicit upload affordances and close-to-control feedback */
+.file-upload-control{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:11px}
+.file-upload-control input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.file-upload-control input[type=file]:focus-visible + label{outline:3px solid #265ed8;outline-offset:3px}
+.upload-trigger{display:inline-flex;align-items:center;gap:8px;justify-content:center;cursor:pointer;background:#eaf1ff;border:1px solid #bdd1ef;color:#2558ac;border-radius:11px;padding:12px 15px;font-size:13px;font-weight:800;transition:background .15s}
+.upload-trigger:hover{background:#dceafd}
+.upload-feedback{font-size:12px;color:#59708f;line-height:1.5;margin:10px 0 0;min-height:18px;overflow-wrap:anywhere}
+.upload-feedback.ok{color:#128269}.upload-feedback.error{color:#ad4c35}
+
+/* Amount labels for each monthly series; full precision remains in tooltip. */
+.bars{gap:clamp(8px,1.6vw,20px);min-height:260px;align-items:flex-end}
+.m{min-width:0;gap:7px}
+.bar-group{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;min-width:0;gap:6px}
+.bar-value{display:block;white-space:nowrap;overflow:visible;text-align:center;font-size:clamp(10px,1vw,13px);font-weight:800;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.shopify-value{color:#455ac6}.ads-value{color:#9d6530}
+.chart-month{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;color:#647895;font-weight:600}
+@media(max-width:640px){.bars{gap:6px;min-height:230px}.bar-value{font-size:10px;letter-spacing:-.03em}.chart-month{font-size:10px}}
+
+/* Bank cash-flow comparison: bars represent magnitudes, signs shown in labels. */
+.bank-cash-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:24px 0 14px;align-items:end}
+.bank-month{min-width:0;padding:12px 6px 9px;border:1px solid #e2eafa;border-radius:12px;background:#f8fbff;text-align:center}
+.bank-month-title{font-size:12px;font-weight:750;color:#4d6380;display:block;margin:0 0 8px}
+.bank-pair{display:flex;gap:7px;min-height:158px;align-items:flex-end;justify-content:center}
+.bank-bar-column{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.bank-bar{display:block;width:100%;border-radius:6px 6px 2px 2px;min-height:2px}
+.bank-bar.in{background:linear-gradient(180deg,#70dbb8,#269c82)}
+.bank-bar.out{background:linear-gradient(180deg,#f3c7ac,#d58960)}
+.bank-bar-label{font-size:11px;font-weight:750;color:#345777;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bank-net{margin:9px 0 0;font-size:12px;font-weight:750;color:#435f82}
+.bank-net.negative{color:#aa633f}.bank-month.missing{opacity:.55}
+.bank-month.missing .bank-pair{align-items:center;justify-content:center;font-size:12px;color:#71849b}
+@media(max-width:850px){.bank-cash-chart{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.bank-cash-chart{grid-template-columns:repeat(2,minmax(0,1fr))}.bank-bar-label{font-size:10px}}
+.source-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:7px 0 13px}
+.source-summary>div{background:#fff;border:1px solid #d9e6f8;border-radius:13px;padding:13px 16px;min-width:0}
+.source-summary strong{display:block;color:#1e3760;font-size:13px;overflow-wrap:anywhere}
+.source-summary small{display:block;margin-top:6px;font-size:11px;line-height:1.5}
+@media(max-width:700px){.source-summary{grid-template-columns:1fr}}.payout-map{margin:14px 0;padding:17px;background:#f7fbff;border:1px solid #cbdff6;border-radius:12px}
+.payout-map[hidden]{display:none!important}.payout-map select{display:block;width:100%;margin:7px 0 14px;padding:11px;border:1px solid #bfd2eb;border-radius:8px;color:#1f395d;background:white}
+.payout-map label{display:block;margin-top:9px}
+.recon-workbench{margin-top:22px;padding:20px;border:1px solid #d6e4f5;border-radius:16px;background:#f8fbff}
+.recon-workbench[hidden]{display:none!important}
+.recon-head{display:flex;justify-content:space-between;gap:16px;align-items:start;flex-wrap:wrap}
+.recon-controls{display:flex;gap:15px;flex-wrap:wrap;margin:17px 0}
+.recon-controls label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700;color:#46617f}
+.recon-controls select{min-width:175px;max-width:100%;padding:10px 12px;border:1px solid #c5d5ed;border-radius:9px;background:#fff;color:#243c62}
+.recon-workbench table td{vertical-align:top;font-size:12px;line-height:1.5}
+.recon-workbench table td:last-child{min-width:220px}
+.recon-status{display:inline-block;padding:3px 7px;margin-bottom:5px;background:#e8f1ff;color:#305e9d;border-radius:6px;font-weight:750}
+.recon-status.matched{background:#dbf5e8;color:#137553}
+.recon-status.unmatched,.recon-status.ambiguous{background:#fff2df;color:#98631c}
+.recon-status.coverage,.recon-status.bank-only{background:#e8eff8;color:#536b89}
+
+.review-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.review-head>div{flex:1;min-width:230px}
+.review-month-label{font-size:12px;color:#5d728f;font-weight:750;display:flex;flex-direction:column;gap:6px}
+.review-month-label select{min-width:160px;padding:12px;border:1px solid #c3d5ea;background:#fff;border-radius:9px}
+.review-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.review-tile{background:#fff;border:1px solid #d8e4f5;border-radius:14px;padding:17px;min-width:0}
+.review-tile small{font-size:12px;display:block;color:#5c728c}
+.review-tile strong{font-weight:800;color:#1c3555;display:block;line-height:1.3;margin-top:10px;font-size:clamp(16px,2vw,26px);overflow-wrap:anywhere}
+.review-tile .proof{color:#637b9a;font-size:11px;margin-top:7px;line-height:1.5}
+.review-findings{display:grid;gap:11px}
+.review-finding{border:1px solid #dbe5f3;background:#fff;border-radius:12px;padding:17px}
+.review-finding h4{font-size:15px;margin:5px 0 7px}
+.review-finding p{font-size:12px;line-height:1.6;color:#546d8a;margin:5px 0}
+.review-finding .next{margin-top:9px;color:#234d80;font-weight:650}
+.review-status{display:inline-block;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#ecf2fa;color:#506b89}
+.review-status.matched,.review-status.verified{background:#e0f6e9;color:#16744c}
+.review-status.review{background:#fff1df;color:#986324}
+.review-bottom{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.review-bottom p{flex:1;min-width:220px}
+@media(max-width:760px){.review-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.review-evidence{margin-top:12px;border-top:1px solid #e0e9f5;padding-top:13px}
+.review-evidence summary{cursor:pointer;font-size:13px;font-weight:750;color:#2b5ea5}
+.review-evidence-summary{font-size:12px;color:#546c8e;margin:9px 0}
+.review-evidence table{width:100%;border-collapse:collapse;font-size:12px}
+.review-evidence th,.review-evidence td{border-bottom:1px solid #e3eaf6;text-align:left;padding:9px 8px;vertical-align:top}
+.review-evidence th{color:#506987;font-size:11px}
+.review-evidence td select,.review-evidence td input[type=text]{font-size:12px;padding:8px;border:1px solid #cad8e9;border-radius:7px;max-width:100%;min-width:120px}
+.review-evidence td input[type=checkbox]{width:18px;height:18px}
+.review-evidence td .evidence-desc{font-weight:650;color:#243a5b;overflow-wrap:anywhere}
+.review-evidence td .evidence-source{font-size:11px;color:#667c99;margin-top:4px}
+.review-evidence .table-wrap{overflow-x:auto}
+.review-evidence .table-wrap table{min-width:810px}
+.review-evidence .evidence-export{margin-top:12px;font-size:12px;padding:9px 13px}
+
+.review-case-controls{margin:12px 0;padding:14px;background:#f2f7fe;border:1px solid #d6e4f3;border-radius:12px}
+.review-case-open{margin-top:12px;font-size:13px}
+.review-case-panel[hidden]{display:none!important}
+.review-case-panel{display:grid;gap:10px;margin-top:13px}
+.review-case-panel label{display:flex;flex-direction:column;gap:5px;color:#405c80;font-size:12px;font-weight:700}
+.review-case-panel input,.review-case-panel textarea{width:100%;padding:10px;border:1px solid #c4d6e9;border-radius:8px;font:inherit;color:#193452}
+.review-case-panel textarea{min-height:74px}
+.review-case-panel .case-actions{display:flex;gap:9px;flex-wrap:wrap}
+.review-case-panel .case-feedback{font-size:12px;color:#80501c}
+.review-case-panel .case-history{font-size:12px;line-height:1.6;color:#58718f}
+.review-case-status{font-size:12px;font-weight:800;color:#325c8a}
+.review-memory-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #d5e2f4;padding:15px;border-radius:12px;background:#f8fbff;margin-top:13px}
+.review-memory-toolbar>div{flex:1;min-width:220px}
+.review-memory-toolbar strong{font-size:13px}
+.review-evidence .reuse-suggestion{margin-top:7px;border:1px dashed #b7cae7;background:#f0f7ff;border-radius:8px;padding:8px;color:#335c89;font-size:11px}
+.review-evidence .reuse-suggestion button{display:block;margin-top:7px;font-size:11px;padding:6px 10px}
+.pilot-wrap{margin-top:18px;padding:17px;background:#fff;border:1px solid #d7e5f5;border-radius:13px}
+.pilot-heading{display:flex;gap:15px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.pilot-heading h3{margin:0;font-size:16px}
+.pilot-wrap label{display:block;font-size:12px;font-weight:700;margin:14px 0 5px}
+.pilot-wrap input{max-width:330px;width:100%;border:1px solid #c6d5e8;border-radius:8px;padding:10px;margin-bottom:10px}
+.pilot-wrap #pilotSummary{margin:12px 0;font-size:12px;line-height:1.65}
+.bank-bar.stacked{display:flex;flex-direction:column-reverse;overflow:hidden;background:none;min-height:0}
+.bank-bar.stacked.in,.bank-bar.stacked.out{background:none}
+.bank-bar-segment{display:block;width:100%;flex-shrink:0;min-height:0;cursor:pointer}
+.bank-bar-segment:focus-visible{outline:2px solid #1b508d;outline-offset:-2px}
+.cash-breakdown-legend{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0 18px;font-size:11px;color:#49678a}
+.cash-swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.cash-breakdown-detail{border:1px solid #d9e4f4;border-radius:13px;background:#fff;padding:16px;margin-top:17px}
+.cash-breakdown-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cash-breakdown-header h3{font-size:16px;margin:0}
+.cash-breakdown-header label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#496586}
+.cash-breakdown-header select{padding:9px;border:1px solid #c9d9ed;border-radius:8px}
+.cash-breakdown-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.cash-breakdown-col{min-width:0;background:#f7faff;border:1px solid #e0eaf5;padding:14px;border-radius:11px}
+.cash-breakdown-col h4{font-size:14px;margin:0 0 12px}
+.cash-breakdown-line{display:flex;justify-content:space-between;gap:6px;align-items:center;width:100%;padding:9px 0;border:0;border-bottom:1px solid #e0eaf5;background:transparent;text-align:left;color:#274b71;font-size:12px;cursor:pointer}
+.cash-breakdown-line:hover{background:#eaf2fb}.cash-breakdown-line:focus-visible{outline:2px solid #4a8eda}
+.cash-breakdown-line .cash-category-name{flex:1}.cash-breakdown-line strong{white-space:nowrap;font-size:12px}
+.cash-breakdown-transactions{margin:10px 0 15px;font-size:12px}
+.cash-breakdown-transactions .cash-scroll{overflow:auto;max-height:320px}
+.cash-breakdown-transactions table{border-collapse:collapse;width:100%;min-width:490px}
+.cash-breakdown-transactions td,.cash-breakdown-transactions th{padding:9px 8px;border-bottom:1px solid #e5eaf4;text-align:left}
+.cash-breakdown-transactions th{color:#57708e}
+.cash-breakdown-warning{font-size:11px;color:#697e9c;margin-top:11px}
+@media(max-width:650px){.cash-breakdown-columns{grid-template-columns:1fr}}
+.cash-custom-input{max-width:200px;width:100%;font:inherit;border:1px solid #b9cbe5;padding:8px;border-radius:7px;font-size:12px}
+.cash-custom-tools{display:grid;gap:6px;min-width:215px}
+.cash-custom-tools label{display:flex;align-items:center;gap:6px;font-size:11px;color:#3d5977}
+.cash-custom-tools label input[type=checkbox]{width:15px;height:15px}
+.cash-custom-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.cash-custom-buttons button{font-size:11px;padding:7px 9px}
+.cash-breakdown-transactions td{vertical-align:top}
+.cash-custom-desc{max-width:280px;overflow-wrap:anywhere}
+</style></head><body><header class="sitebar"><div class="nav-inner"><a class="logo" href="/"><span class="logo-mark">C</span>Cavryon<span style="color:#7088b1;font-weight:500;font-size:12px;letter-spacing:0;margin-left:4px">/ Studio</span></a><nav class="navlinks" aria-label="Demo sections"><a href="#sources">Data sources</a><a href="#overview">Overview</a><a href="#reconcile">Reconciliation</a><a href="#planning">Cash planner</a></nav><span class="nav-tag"><span class="status-dot"></span> Browser-only preview</span></div></header><main>
+<section class="hero"><div><div class="eyebrow"><span class="status-dot"></span> FINANCIAL CLARITY, REIMAGINED</div><h1>Every dollar has a story.<br><span class="gradient">See the whole picture.</span></h1><p>Your sales, cash movement, ad spend, and future commitments—all in a financial cockpit built for founders. Less spreadsheet detective work. More confident next moves.</p><div class="hero-cta"><a class="btn btn-primary" href="#sources">Explore your financial health <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="#overview">View sample dashboard <span aria-hidden="true">↓</span></a></div></div><div class="hero-visual" aria-label="Illustrative dashboard design concept"><div class="hero-vtop"><span>✦ YOUR FINANCIAL PULSE</span><span class="hero-pill">● Demo view</span></div><div class="hero-vnum">$28,500</div><div class="hero-vcaption">Illustrative cash balance · manually entered</div><svg class="hero-spark" viewBox="0 0 340 84" preserveAspectRatio="none" role="img" aria-label="Decorative sample cash trend"><defs><linearGradient id="sparkFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#74dacd" stop-opacity=".35"/><stop offset="1" stop-color="#74dacd" stop-opacity="0"/></linearGradient></defs><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18 L340 84 L0 84Z" fill="url(#sparkFill)"/><path d="M0 72 L24 59 L49 63 L73 43 L94 51 L119 30 L143 37 L170 49 L195 32 L222 35 L248 18 L272 27 L302 12 L340 18" fill="none" stroke="#78e4d6" stroke-width="3" stroke-linecap="round"/></svg><div class="hero-vbottom"><span>↗ Sales visibility</span><span>◎ Cash scenarios</span><span>⌁ Payout checks</span></div></div></section><p class="warn">Experimental demo only. Processed in your browser; this page does not submit uploaded financial files to Cavryon. Sample figures are fictional. Not accounting advice, audited financial statements, or a reliable profit calculation.</p>
+<section class="panel" id="sources"><div class="section-kicker">01 / CONNECT YOUR NUMBERS</div><h2>From scattered files to one financial view</h2><p class="muted">Start instantly with our fictional sample, or bring your own exports. No integrations or account required.</p><div class="upload-controls"><button id="sample" class="btn btn-primary">✦ Load sample business</button><button id="reset" class="btn">↺ Clear files</button><button id="export" class="btn">↓ Export CSV summary</button></div><div class="grid two"><div class="input-card"><label for="bank">Bank CSV (date, amount; positive=inflow, negative=outflow)</label><div class="file-upload-control"><input type="file" accept=".csv" id="bank" aria-describedby="bankResult"><label for="bank" class="upload-trigger">↑ Choose bank CSV</label></div><p class="upload-feedback" id="bankResult" role="status">No file selected</p><div style="margin-top:15px;border-top:1px solid #dfebf7;padding-top:14px"><label for="bankPdf">Or upload Mercury bank statement PDFs (select multiple months together)</label><div class="file-upload-control"><input type="file" accept=".pdf,application/pdf" id="bankPdf" multiple aria-describedby="bankPdfResult"><label for="bankPdf" class="upload-trigger">↑ Choose Mercury PDFs (multiple)</label></div><p class="upload-feedback" id="bankPdfResult" role="status">No file selected</p><div id="bankBatchReport" class="source-status" role="status">Choose several monthly Mercury PDFs at once. Verified months accumulate in this browser session; duplicate months are skipped.</div><label for="pdfYear" style="display:block;margin-top:14px">Statement year (required when dates omit a year)</label><input id="pdfYear" type="number" min="2000" max="2100" placeholder="e.g. 2026" style="max-width:165px"><label style="display:flex;align-items:center;gap:9px;margin-top:12px"><input id="pdfUnsignedPositive" type="checkbox" checked style="width:18px;height:18px;margin:0">For this statement, unsigned standalone transaction amounts mean money in (+)</label><p class="muted" style="font-size:11px">Verify the statement year before importing month/day-only transactions.</p><p class="muted" style="font-size:11px;margin:8px 0 0">If the amount is blank, use the amount selector to choose the transaction value and direction. Verify against your statement. Scanned/image-only PDFs are not yet supported.</p></div></div><div class="input-card"><label for="shopify">Shopify orders CSV (created_at, total_price)</label><div class="file-upload-control"><input type="file" accept=".csv" id="shopify" aria-describedby="shopifyResult"><label for="shopify" class="upload-trigger">↑ Choose Shopify CSV</label></div><p class="upload-feedback" id="shopifyResult" role="status">No file selected</p></div><div class="input-card"><label for="meta">Meta ads CSV (date_start, spend)</label><div class="file-upload-control"><input type="file" accept=".csv" id="meta" aria-describedby="metaResult"><label for="meta" class="upload-trigger">↑ Choose Meta CSV</label></div><p class="upload-feedback" id="metaResult" role="status">No file selected</p></div><div class="input-card"><label for="payouts">Shopify payout CSV (date, net amount)</label><div class="file-upload-control"><input type="file" accept=".csv" id="payouts" aria-describedby="payoutsResult"><label for="payouts" class="upload-trigger">↑ Choose payout CSV</label></div><p class="upload-feedback" id="payoutsResult" role="status">No file selected</p><div id="payoutMapping" class="payout-map" hidden>
+ <div class="section-kicker">PAYOUT CSV / COLUMN REVIEW</div>
+ <strong>Confirm which columns represent the bank payout</strong>
+ <p id="payoutMappingStatus" class="muted" style="font-size:12px;line-height:1.6;margin:9px 0">Cavryon found an unfamiliar export format. Choose the payout date and the net amount sent to your bank.</p>
+ <label for="payoutDateColumn">Payout date column</label><select id="payoutDateColumn" aria-label="Payout date column"></select>
+ <label for="payoutAmountColumn">Net payout amount column</label><select id="payoutAmountColumn" aria-label="Net payout amount column"></select>
+ <p class="muted" style="font-size:11px;margin:9px 0">Never select gross sales, fees, order totals, or transaction date. For a transaction-level export, Cavryon groups net transactions by payout ID (or date when no ID is provided).</p>
+ <div class="upload-controls" style="margin:9px 0 0"><button class="btn btn-primary" id="confirmPayoutMapping" type="button">Confirm columns and import</button><button class="btn" type="button" id="cancelPayoutMapping">Cancel</button></div>
+</div></div><div class="input-card"><label for="balance">Cash balance ($; manual unless verified from a statement)</label><input type="number" step=".01" id="balance" value="28500"></div></div><p class="source-status" id="status" aria-live="polite">Fictional example loaded.</p><div id="pdfReview" class="chart-card" hidden><div class="section-kicker">PDF / REVIEW REQUIRED</div><h2>Review extracted bank transactions</h2><p class="muted">Check dates, signs, amounts, and descriptions against your original statement. Ambiguous amounts are left blank. No transaction enters Cavryon until you confirm it.</p><p class="source-status" id="pdfStatus" aria-live="polite"></p><details id="pdfTextPreview"><summary style="cursor:pointer;font-weight:700;color:#275aac;margin:14px 0">View locally extracted PDF text (for troubleshooting)</summary><pre id="pdfTextLines" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:11px;padding:12px;background:#f0f5fe;border-radius:8px"></pre></details><button class="btn" type="button" id="addPdfRow" style="margin-top:10px">+ Add a transaction manually</button><div class="table-wrap"><table><thead><tr><th>Include</th><th>Date</th><th>Description</th><th>Signed amount ($)</th><th>Page</th></tr></thead><tbody id="pdfRows"></tbody></table></div><div class="upload-controls"><button class="btn btn-primary" type="button" id="confirmPdf">Confirm and import selected rows</button><button class="btn" type="button" id="cancelPdf">Cancel PDF import</button></div></div></section>
+<div id="sourceSummary" class="source-summary" role="status" aria-live="polite">
+  <div><strong id="shopifyLoaded">Shopify: sample data</strong><small id="shopifySummaryText">Demo orders</small></div>
+  <div><strong id="bankLoaded">Mercury / bank: sample data</strong><small id="bankSummaryText">Demo bank activity</small></div>
+  <div><strong id="metaLoaded">Meta Ads: sample data</strong><small>Import Meta CSV for actual spending</small></div>
+</div>
+<p class="muted" style="font-size:12px;margin-top:12px">Uploads are processed locally and are not retained after a page refresh or a new preview deployment. Re-upload your PDFs and CSV files when reopening the demo.</p><section class="panel" id="overview"><div class="section-kicker">02 / BUSINESS AT A GLANCE</div><h2>Your financial command center</h2><p class="muted">Six-month view of independently reported cash movement, orders and advertising. Every number has a source.</p><div class="grid"><div class="metric"><small id="cashLabel">Cash balance (as of manually entered date)</small><strong id="cash">Not provided</strong></div><div class="metric"><small>Shopify order totals (before refunds)</small><strong id="sales">—</strong></div><div class="metric"><small id="movementLabel">Bank movement (imported period)</small><strong id="movement">—</strong></div><div class="metric"><small>Meta Ads spend (uploaded)</small><strong id="adspend">—</strong></div></div><div class="chart-card"><h2>Sales momentum vs. marketing spend</h2><div class="chart-legend"><span><i class="legend-dot"></i>Shopify orders</span><span><i class="legend-dot gold"></i>Meta ad spend</span></div><div class="bars" id="bars"></div><p class="muted" style="font-size:12px">* Current month is partial. Different accounting bases; do not subtract these values to infer profit.</p></div><div class="chart-card" id="bankCashSection" aria-label="Bank cash flow">
+  <div class="section-kicker">BANKING / ACTUAL CASH MOVEMENT</div>
+  <h2>Mercury cash flow</h2>
+  <p class="muted" style="font-size:13px">Deposits and withdrawals from imported bank transactions. Transfers and owner funding are included in cash movement, not classified as revenue.</p>
+  <div class="grid" style="margin-top:17px">
+    <div class="metric"><small>Imported deposits</small><strong id="bankDeposits">Not uploaded</strong></div>
+    <div class="metric"><small>Imported withdrawals</small><strong id="bankWithdrawals">Not uploaded</strong></div>
+    <div class="metric"><small id="bankNetLabel">Net cash movement</small><strong id="bankNet">Not uploaded</strong></div>
+    <div class="metric"><small id="bankClosingLabel">Statement closing balance</small><strong id="bankClosing">Not verified</strong></div>
+  </div>
+  <div class="chart-legend" style="margin-top:22px"><span><i class="legend-dot" style="background:#2aa98e"></i> Deposits</span><span><i class="legend-dot gold" style="background:#df9477"></i> Withdrawals</span><span>Net movement displayed below each month</span></div>
+  <div id="bankCashChart" class="bank-cash-chart" role="region" aria-label="Bank monthly deposits and withdrawals segmented by source"></div>
+ <div class="cash-breakdown-legend" id="cashBreakdownLegend"></div>
+ <section class="cash-breakdown-detail" id="cashBreakdownDetail" aria-label="Cash movement category breakdown">
+  <div class="cash-breakdown-header"><div><h3>Cash Movement Breakdown</h3><p class="muted" style="font-size:12px">Source-based cash categories, not recognized accounting revenue or expense. Click a category to inspect the bank transactions.</p></div><label for="cashMonthSelect">Bank month<select id="cashMonthSelect" aria-label="Cash breakdown month"></select></label></div>
+  <div id="cashBreakdownTotals" class="cash-breakdown-columns"></div>
+  <div id="cashBreakdownTransactions" class="cash-breakdown-transactions" role="region" aria-live="polite"></div>
+  <p id="customCashFeedback" class="cash-breakdown-warning" role="status">Custom category names and matching-description rules are saved only in this browser. Add them to your review backup for another device.</p>
+  <button type="button" class="btn" id="customCashClear">Clear remembered custom categories</button>
+  <button type="button" class="btn" id="cashBreakdownExport">Export bank category transactions CSV</button>
+ </section>
+  <div id="bankCashNote" class="source-status" role="status">Upload Mercury bank statement PDF or CSV to display monthly cash movement.</div>
+</div><div class="warn" id="limitations"></div><div class="source-status" id="bankValidation" role="status">Bank verification: no statement uploaded.</div></section>
+<section class="panel" id="reconcile"><div class="section-kicker">03 / FOLLOW THE MONEY</div><h2>Did your Shopify payouts reach the bank?</h2><p class="muted">This optional check compares Shopify payout export rows with bank deposits. It only matches a positive bank deposit if its description contains “Shopify,” its amount equals the payout amount to the cent, its date is within seven days, and the match is one-to-one. Uncertain matches remain unresolved. This is not a complete bank reconciliation.</p><div class="grid"><div class="metric"><small>Matched payouts</small><strong id="matched">—</strong></div><div class="metric"><small>Matched payout amount</small><strong id="matchedAmount">—</strong></div><div class="metric"><small>Unmatched payouts (bank dates covered)</small><strong id="unmatched">—</strong></div><div class="metric"><small>Ambiguous matches</small><strong id="ambiguous">—</strong></div></div><div id="reconDetails" class="muted" style="margin-top:12px"></div>
+<div id="reconWorkbench" class="recon-workbench" hidden>
+ <div class="recon-head"><div><h3 style="margin:0 0 6px">Payout-by-payout reconciliation</h3><p class="muted" style="font-size:12px;margin:0">Exact one-to-one candidate matches are supported by imported source rows. Unmatched does not automatically mean missing money.</p></div><button type="button" class="btn" id="reconExport">Download reconciliation CSV</button></div>
+ <div class="recon-controls"><label for="reconMonth">Month<select id="reconMonth"><option value="all">All available months</option></select></label>
+ <label for="reconStatus">Result<select id="reconStatus"><option value="all">All</option><option value="matched">Matched</option><option value="unmatched">Needs investigation</option><option value="ambiguous">Ambiguous</option><option value="coverage">Missing bank coverage</option><option value="bank-only">Bank deposit only</option></select></label></div>
+ <div id="reconFilteredSummary" class="source-status" aria-live="polite"></div>
+ <div class="table-wrap"><table><thead><tr><th>Payout date</th><th>Payout ref</th><th>Shopify net</th><th>Mercury date</th><th>Mercury deposit</th><th>Difference</th><th>Outcome &amp; next step</th></tr></thead><tbody id="reconRows"></tbody></table></div>
+ <p class="muted" style="font-size:12px;margin-top:10px">Bank records are from imported Mercury PDFs or CSV. Reconciliation is a suggested match, not an accounting sign-off; preserve original statements and manually verify exceptions. The export includes the filtered rows.</p>
+</div></section>
+<section class="panel" id="monthlyReview">
+ <div class="section-kicker">04 / MONTH-END DECISION REVIEW</div>
+ <div class="review-head"><div><h2>What happened to your money this month?</h2><p class="muted">A founder-readable review grounded in imported sources. This is cash visibility and exception triage—not a profit-and-loss statement.</p></div>
+  <label for="reviewMonth" class="review-month-label">Review month<select id="reviewMonth" aria-label="Choose financial review month"></select></label>
+ </div>
+ <div id="reviewSourceStatus" class="source-status" role="status"></div><div class="review-memory-toolbar">
+  <div><strong>Carry decisions into the next month</strong><p class="muted" style="font-size:12px;margin:4px 0">Download a local review backup, then import it in a future session. Imported classifications are suggestions only and must be re-reviewed.</p></div>
+  <button type="button" class="btn" id="reviewBackupExport">Download review backup</button>
+  <label class="btn" for="reviewBackupInput" style="cursor:pointer">Restore review backup<input id="reviewBackupInput" type="file" accept=".json,application/json" hidden></label>
+ </div><p id="reviewMemoryMessage" class="muted" role="status" style="font-size:12px">No previous review backup loaded. Your changes are stored in this tab only until exported.</p>
+ <div id="reviewMetrics" class="review-metrics" aria-live="polite"></div>
+<div class="pilot-wrap" id="pilotScorecard">
+ <div class="pilot-heading"><div><h3>Founder Pilot Scorecard</h3><p class="muted" style="font-size:12px">Measure actual review time and decision reuse. No assumed savings.</p></div>
+ <div><button type="button" class="btn btn-primary" id="pilotStart">Start review timer</button> <button type="button" class="btn" id="pilotStop">Finish review</button></div></div>
+ <label for="pilotBaseline">Comparable manual review time in minutes (optional)</label>
+ <input type="number" min="0.01" max="10000" step="0.1" id="pilotBaseline" placeholder="Measured manual baseline">
+ <div id="pilotSummary" role="status" class="source-status">Start a review to measure the work.</div>
+ <button type="button" class="btn" id="pilotExport">Export pilot scorecard CSV</button>
+</div>
+ <h3 style="margin:21px 0 12px">Findings and next actions</h3>
+ <div id="reviewFindings" class="review-findings"></div>
+ <p class="muted" style="font-size:12px;margin-top:13px">Evidence reviews and draft classifications are held in this tab only and are cleared on refresh. They do not change bank transactions or post accounting entries.</p>
+ <div class="review-bottom">
+  <p class="muted" style="font-size:12px">Amounts are sourced independently: Shopify orders are not bank receipts; bank transfers are not necessarily revenue or expenses. Unverified spend classifications require invoices or billing exports. All review items are advisory and require business-owner confirmation.</p>
+  <button type="button" class="btn btn-primary" id="reviewExport">Export month-end review CSV</button>
+ </div>
+</section>
+<section class="panel" id="planning"><div class="section-kicker">04 / LOOK AHEAD</div><h2>See your next 13 weeks before they happen</h2><p class="muted">Simplified fixed weekly estimates; commitments are paid in their selected week. Verify actual amounts and payment timing.</p><div class="grid"><div><label for="receipts">Expected weekly receipts ($)</label><input type="number" id="receipts" value="2500" min="0"></div><div><label for="payments">Expected weekly payments ($)</label><input type="number" id="payments" value="2100" min="0"></div><div><label for="commitment">One-time commitment ($)</label><input type="number" id="commitment" value="8000" min="0"></div><div><label for="due">Commitment due week (1–13)</label><input type="number" id="due" value="5" min="1" max="13"></div></div><div class="grid two" style="margin-top:16px"><div class="metric"><small>Projected closing cash</small><strong id="closing"></strong></div><div class="metric"><small>Lowest projected cash</small><strong id="low"></strong></div></div><div class="table-wrap"><table><thead><tr><th>Week</th><th>Receipts</th><th>Payments</th><th>Closing cash</th></tr></thead><tbody id="forecast"></tbody></table></div></section>
+<section class="panel" id="briefing"><div class="section-kicker">05 / YOUR WEEKLY READOUT</div><h2>Clarity you can act on</h2><div id="brief"></div><p class="muted">Not yet included: complete sales-to-bank reconciliation, refund adjustment, inventory cost/COGS, internal transfers, owner contributions, historical storage, or AI analysis. These are required for trustworthy financial statements.</p><a href="https://calendly.com/y-cavryon" target="_blank" rel="noopener" class="btn btn-primary">Apply for the founder pilot ↗</a></section></main><footer class="page-footer"><span>© Cavryon · Founder Financial Studio</span><span>Sample figures are fictional; real uploads are shown separately · Verify financial estimates</span></footer>
+<script src="/financial-health-core.js"></script>
+<script src="/financial-health-cash-categories.js"></script>
+<script src="/financial-health-custom-cash.js"></script>
+<script src="/financial-health-payout.js"></script>
+<script src="/financial-health-recon-workbench.js"></script>
+<script src="/financial-health-monthly-review.js"></script>
+<script src="/financial-health-investigations.js"></script>
+<script src="/financial-health-review-memory.js"></script>
+<script src="/financial-health-pilot.js"></script>
+<script src="/financial-health-pdf.js"></script>
+<script src="/financial-health-mercury.js"></script>
+<script src="/financial-health-bank-batch.js"></script>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+const fmtExact=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const fmtCompact=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1}).format(n);let sources={bank:[],shopify:[],meta:[],payouts:[]},fictional=true,realStarted=false;
+let balanceOrigin='sample',bankVerification=null,pendingMercury=null,mercuryStatements=[];
+let pendingPayoutCSV=null,pendingPayoutFile='';
+function firstRealUpload(){
+ if(!realStarted){
+  sources={bank:[],shopify:[],meta:[],payouts:[]};mercuryStatements=[];evidenceDecisions.clear();investigationCases.clear();
+  if(balanceOrigin!=='manual'){$('balance').value='';balanceOrigin='missing'}bankVerification=null;
+  for(const id of ['receipts','payments','commitment','due'])$(id).value='';
+  realStarted=true;fictional=false;
+  for(const id of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(id,'No file selected',null);
+ }
+}
+function mergeMercuryStatements(incoming){
+ const merged=CavryonBankBatch.merge(mercuryStatements,incoming);
+ if(merged.added.length){
+  firstRealUpload();
+  // The first real upload clears the fictional source, but not these parsed statements.
+  const all=CavryonBankBatch.merge(mercuryStatements,incoming);
+  mercuryStatements=all.statements;
+  sources.bank=all.transactions;
+  const stats=CavryonBankBatch.totals(mercuryStatements);
+  bankVerification={...stats,validated:true,totalRows:stats.rows};
+  $('balance').value=String(stats.closing);balanceOrigin='statement';
+  render();
+ }
+ return merged;
+}
+function showBankBatchReport(successes,failures){
+ const months=mercuryStatements.map(s=>s.month).join(', ')||'none';
+ const successesText=successes.map(x=>x.filename+': '+x.month+' verified').join(' · ');
+ const failuresText=failures.map(x=>x.filename+': '+x.reason).join(' · ');
+ $('bankBatchReport').textContent='Loaded Mercury months: '+months+'. '+(successesText?'Imported: '+successesText+'. ':'')+(failuresText?'Not imported: '+failuresText+'. ':'')+'Files are kept only in this tab/session; refreshing clears them.';
+}
+function clearPayoutMapping(){
+ pendingPayoutCSV=null;pendingPayoutFile='';$('payoutMapping').hidden=true;
+ $('payoutDateColumn').replaceChildren();$('payoutAmountColumn').replaceChildren();
+}
+function showPayoutMapping(text,filename,info){
+ pendingPayoutCSV=text;pendingPayoutFile=filename;
+ for(const id of ['payoutDateColumn','payoutAmountColumn']){
+  const input=$(id);input.replaceChildren();
+  const none=document.createElement('option');none.value='';none.textContent='Select a column';input.appendChild(none);
+  for(const col of info.headers){const option=document.createElement('option');option.value=col;option.textContent=col;input.appendChild(option)}
+ }
+ $('payoutDateColumn').value=info.date||'';
+ $('payoutAmountColumn').value=info.amount||'';
+ $('payoutMappingStatus').textContent=(info.isTransactionLevel?'Transaction-level Shopify export detected. Rows will be grouped into bank payouts. ':'')+
+   'Found '+info.rows.length+' CSV rows. Review the columns below. Import does not proceed until confirmed.';
+ $('payoutMapping').hidden=false;
+ $('payoutMapping').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function acceptPayoutImport(data,file){
+ firstRealUpload();sources.payouts=data.entries;render();clearPayoutMapping();
+ const note=data.metadata.transactionLevel?' · '+data.metadata.grouping+' grouping':'';
+ uploadFeedback('payouts','✓ '+file+': '+data.entries.length+' positive payout(s) imported'+note+(data.nonpositive?' · '+data.nonpositive+' negative/zero adjustments excluded from positive payout matching':'')+(data.rejected?' · '+data.rejected+' rows rejected':''),true);
+ $('status').textContent='Shopify payout CSV imported: '+data.entries.length+' positive payout(s). '+(data.metadata.transactionLevel?'Transaction rows grouped by '+data.metadata.grouping+'. ':'')+(data.nonpositive?data.nonpositive+' nonpositive payout adjustment(s) excluded from positive deposit matching. ':'')+(data.rejected?'Rejected '+data.rejected+' invalid row(s).':'');
+}
+$('confirmPayoutMapping').addEventListener('click',()=>{
+ if(!pendingPayoutCSV)return;
+ try{
+  const result=CavryonPayout.parse(pendingPayoutCSV,{
+   dateColumn:$('payoutDateColumn').value,amountColumn:$('payoutAmountColumn').value
+  });
+  if(result.rejected)throw Error(result.rejected+' invalid transaction rows. Correct the file before importing.');
+  acceptPayoutImport(result,pendingPayoutFile);
+ }catch(e){$('payoutMappingStatus').textContent=e.message;uploadFeedback('payouts','Column mapping needs correction: '+e.message,false)}
+});
+$('cancelPayoutMapping').addEventListener('click',()=>{clearPayoutMapping();uploadFeedback('payouts','Import canceled; no payout data added.',null)});
+function bankMonths(){return CavryonFinance.monthsForSource(sources,'bank')}
+function bankPeriod(){
+ const dates=bankMonths().filter(month=>sources.bank.some(x=>x.date===month));
+ if(!dates.length)return '';
+ return dates[0]===dates[dates.length-1]?dates[0]:dates[0]+' to '+dates.at(-1);
+}
+const number=CavryonFinance.amount;
+const parse=(type,text)=>CavryonFinance.parseSource(type,text);
+const months=()=>CavryonFinance.monthsForSource(sources,'shopify').length?CavryonFinance.monthsForSource(sources,'shopify'):(CavryonFinance.monthsForSource(sources,'meta').length?CavryonFinance.monthsForSource(sources,'meta'):CavryonFinance.monthsFor(sources));
+const sum=(type,ms)=>CavryonFinance.total(sources,type,ms);
+function sample(){pilotRuns.clear();evidenceDecisions.clear();investigationCases.clear();restoredReviewMemory={evidence:[],cases:[]};$('reviewMemoryMessage').textContent='No previous review backup loaded.';sources={payouts:[],bank:[2300,-3100,1200,-900,1400,-2500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),shopify:[11000,12600,14900,13400,15800,17500].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount})),meta:[3100,3400,3900,4100,4400,5000].map((amount,i)=>({date:'2026-'+String(i+7).padStart(2,'0'),amount}))};fictional=true;realStarted=false;bankVerification=null;mercuryStatements=[];$('bankBatchReport').textContent='Fictional demo: no Mercury statements loaded.';balanceOrigin='sample';$('balance').value=28500;Object.entries({receipts:2500,payments:2100,commitment:8000,due:5}).forEach(([id,val])=>$(id).value=val);render()}
+let reconciliationRows=[];
+function putReconCell(tr,value){
+ const td=document.createElement('td');td.textContent=value;tr.appendChild(td);return td;
+}
+function renderReconTable(){
+ const month=$('reconMonth').value,status=$('reconStatus').value;
+ const rows=CavryonReconWorkbench.filter(reconciliationRows,month,status);
+ const totals=CavryonReconWorkbench.summary(rows);
+ $('reconFilteredSummary').textContent=rows.length+' record(s) shown · '+totals.matched+' matched ('+fmtExact(totals.matchedAmount)+') · '+totals.unmatched+' investigate · '+totals.ambiguous+' ambiguous · '+totals.coverage+' bank coverage missing · '+totals.bankOnly+' bank-only.';
+ const body=$('reconRows');body.replaceChildren();
+ for(const r of rows){
+  const tr=document.createElement('tr');
+  putReconCell(tr,r.payoutDate||'—');
+  putReconCell(tr,r.payoutReference||'—');
+  putReconCell(tr,r.payoutAmount===null?'—':fmtExact(r.payoutAmount));
+  putReconCell(tr,r.bankDate||'—');
+  putReconCell(tr,r.bankAmount===null?'—':fmtExact(r.bankAmount));
+  putReconCell(tr,r.difference===null?'—':fmtExact(r.difference));
+  const td=document.createElement('td');
+  const state=document.createElement('span');state.className='recon-status '+r.status;state.textContent=r.status==='matched'?'Matched':r.status==='unmatched'?'Investigate':r.status==='coverage'?'Bank coverage missing':r.status==='ambiguous'?'Ambiguous':'Bank deposit only';
+  td.appendChild(state);
+  const explain=document.createElement('div');explain.textContent=r.reason;td.appendChild(explain);
+  const action=document.createElement('div');action.style.cssText='color:#46617f;margin-top:5px';action.textContent='Next: '+r.action;td.appendChild(action);
+  tr.appendChild(td);body.appendChild(tr);
+ }
+}
+$('reconMonth').addEventListener('change',renderReconTable);
+$('reconStatus').addEventListener('change',renderReconTable);
+$('reconExport').addEventListener('click',()=>{
+ if(!reconciliationRows.length)return;
+ const rows=CavryonReconWorkbench.filter(reconciliationRows,$('reconMonth').value,$('reconStatus').value);
+ const csv=CavryonReconWorkbench.csv(rows);
+ const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=u;a.download='cavryon-payout-reconciliation-'+$('reconMonth').value+'-'+$('reconStatus').value+'.csv';a.click();URL.revokeObjectURL(u);
+});
+function renderReconciliation(){
+ const available=sources.payouts.length&&sources.bank.length;
+ $('reconWorkbench').hidden=!available;
+ if(!available){
+  reconciliationRows=[];
+  $('matched').textContent='—';$('matchedAmount').textContent='—';$('unmatched').textContent='—';$('ambiguous').textContent='—';
+  $('reconDetails').textContent='Upload your Shopify Payments payout CSV and Mercury statements to see exactly which payouts reached the bank. Both source files are needed; Shopify orders are not payouts.';
+  return;
+ }
+ const r=CavryonFinance.reconcilePayouts(sources.payouts,sources.bank);
+ reconciliationRows=CavryonReconWorkbench.create(sources.payouts,sources.bank,r);
+ $('matched').textContent=String(r.matched.length);$('matchedAmount').textContent=fmtExact(r.matchedAmount);
+ $('unmatched').textContent=String(r.unmatched.length);$('ambiguous').textContent=String(r.ambiguous.length);
+ $('reconDetails').textContent=r.matched.length+' one-to-one candidate matches · '+r.unmatched.length+' need investigation · '+r.ambiguous.length+' ambiguous · '+r.outsideCoverage.length+' outside bank coverage · '+r.unmatchedBank.length+' bank deposits without a payout match. Select a month or status below to review individual transactions.';
+ const monthControl=$('reconMonth'),selected=monthControl.value;
+ const months=[...new Set(reconciliationRows.map(x=>x.month).filter(Boolean))].sort();
+ monthControl.replaceChildren();
+ for(const [val,label] of [['all','All available months'],...months.map(x=>[x,x])]){
+  const o=document.createElement('option');o.value=val;o.textContent=label;monthControl.appendChild(o);
+ }
+ monthControl.value=months.includes(selected)?selected:'all';
+ renderReconTable();
+}
+const investigationCases=new Map(); // Local to this tab: refresh discards history.
+function caseFor(month,category){
+ const id=CavryonInvestigations.key(month,category);
+ if(!investigationCases.has(id))investigationCases.set(id,CavryonInvestigations.initial(month,category));
+ return investigationCases.get(id);
+}
+const pilotRuns=new Map();
+function pilotFor(month){
+ if(!pilotRuns.has(month))pilotRuns.set(month,CavryonPilot.create(month));
+ return pilotRuns.get(month);
+}
+function pilotReport(month){
+ const evidence=CavryonMonthlyReview.evidence({month,bank:sources.bank});
+ const reviewed=Object.values(evidence).flatMap(x=>x.rows).filter(x=>evidenceDecisions.get(x.id)?.reviewed===true).length;
+ const closed=[...investigationCases.values()].filter(x=>x.month===month&&x.status==='closed').length;
+ return CavryonPilot.metrics(pilotFor(month),Date.now(),reviewed,closed);
+}
+function renderPilot(){
+ const month=$('reviewMonth').value;
+ if(!/^\d{4}-\d{2}$/.test(month)){$('pilotSummary').textContent='Upload a statement to begin a timed review.';return}
+ const p=pilotFor(month),m=pilotReport(month);
+ $('pilotStart').disabled=p.running;$('pilotStop').disabled=!p.running;
+ $('pilotBaseline').value=p.baselineMinutes??'';
+ const compare=m.measuredSavingsMinutes===null?'No measured comparison yet: finish the timer and enter a comparable manual baseline.':
+  'Measured difference versus manual baseline: '+m.measuredSavingsMinutes.toFixed(2)+' minutes (positive means faster).';
+ $('pilotSummary').textContent=(p.running?'Timer running. ':'Timer stopped. ')+
+  'Elapsed: '+m.elapsedMinutes.toFixed(2)+' min · Previous classifications reused as drafts: '+m.reuseApplied+
+  ' · Transactions reviewed: '+m.reviewed+' · Cases closed: '+m.casesClosed+'. '+compare;
+}
+$('pilotStart').addEventListener('click',()=>{
+ const month=$('reviewMonth').value;if(!/^\d{4}-\d{2}$/.test(month))return;
+ pilotRuns.set(month,CavryonPilot.start(pilotFor(month),Date.now()));renderPilot();
+});
+$('pilotStop').addEventListener('click',()=>{
+ const month=$('reviewMonth').value;if(!/^\d{4}-\d{2}$/.test(month))return;
+ pilotRuns.set(month,CavryonPilot.stop(pilotFor(month),Date.now()));renderPilot();
+});
+$('pilotBaseline').addEventListener('change',()=>{
+ const month=$('reviewMonth').value;if(!/^\d{4}-\d{2}$/.test(month))return;
+ try{pilotRuns.set(month,CavryonPilot.baseline(pilotFor(month),$('pilotBaseline').value))}
+ catch(err){$('pilotSummary').textContent='Baseline invalid: '+err.message;return}
+ renderPilot();
+});
+$('pilotExport').addEventListener('click',()=>{
+ if(!pilotRuns.size){$('pilotSummary').textContent='No measured pilot sessions to export.';return}
+ const output=CavryonPilot.exportCSV([...pilotRuns.keys()].sort().map(pilotReport));
+ const uri=URL.createObjectURL(new Blob([output],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=uri;a.download='cavryon-founder-pilot-scorecard.csv';a.click();URL.revokeObjectURL(uri);
+});
+
+let latestMonthlyReport=null;
+const evidenceDecisions=new Map(); // session-only, never persisted or posted
+let restoredReviewMemory={evidence:[],cases:[]};
+function reviewedEvidenceCount(rows){
+ return rows.filter(row=>evidenceDecisions.get(row.id)?.reviewed===true).length;
+}
+function csvEvidence(category,rows){
+ const quote=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+ const columns=['review_month','finding','date','amount_usd','description','source','source_page','suggestion','draft_classification','reviewed_in_session','review_note'];
+ const output=rows.map(r=>{
+  const d=evidenceDecisions.get(r.id)||{};
+  return [r.month,category,r.date,r.amount,r.description,r.source,r.page??'',r.suggested,
+    d.classification||'Unclassified',d.reviewed?'yes':'no',d.note||''];
+ });
+ return [columns.map(quote).join(','),...output.map(row=>row.map(quote).join(','))].join('\r\n');
+}
+function appendEvidenceToFinding(card,category,evidenceRows){
+ const details=document.createElement('details');details.className='review-evidence';
+ const summary=document.createElement('summary');summary.textContent='View '+evidenceRows.length+' source transactions';
+ details.appendChild(summary);
+ const stats=document.createElement('p');stats.className='review-evidence-summary';details.appendChild(stats);
+ const refreshStats=()=>{
+  const total=evidenceRows.reduce((n,x)=>n+Math.round(x.amount*100),0)/100;
+  stats.textContent=evidenceRows.length+' original Mercury debit(s) · '+fmtExact(total)+' net bank movement · '+reviewedEvidenceCount(evidenceRows)+' reviewed this session. Source totals never change when classifications change.';
+ };
+ const tableWrap=document.createElement('div');tableWrap.className='table-wrap';
+ const table=document.createElement('table'),head=document.createElement('thead'),headRow=document.createElement('tr');
+ for(const title of ['Date','Source description','Bank debit','Proposed classification','Review note','Reviewed']){const th=document.createElement('th');th.textContent=title;headRow.appendChild(th)}
+ head.appendChild(headRow);table.appendChild(head);
+ const body=document.createElement('tbody');
+ const options=['Unclassified','Advertising charge — confirm invoice','Inventory / supplier — confirm invoice','Transfer / owner funding','Bank fee','Operating expense — confirm invoice','Other / needs investigation'];
+ for(const row of evidenceRows){
+  const tr=document.createElement('tr');
+  const date=document.createElement('td');date.textContent=row.date;tr.appendChild(date);
+  const descCell=document.createElement('td');
+  const desc=document.createElement('div');desc.className='evidence-desc';desc.textContent=row.description;
+  const origin=document.createElement('div');origin.className='evidence-source';
+  origin.textContent=(row.source==='mercury-statement'?'Mercury PDF':'Bank import')+(row.page!==null?' · page '+row.page:' · page unavailable');
+  descCell.appendChild(desc);descCell.appendChild(origin);tr.appendChild(descCell);
+  const amount=document.createElement('td');amount.textContent=fmtExact(row.amount);tr.appendChild(amount);
+  const classificationCell=document.createElement('td'),select=document.createElement('select');
+  select.setAttribute('aria-label','Classification for '+row.date+' '+row.description);
+  for(const value of options){const o=document.createElement('option');o.value=value;o.textContent=value;select.appendChild(o)}
+  select.value=evidenceDecisions.get(row.id)?.classification||'Unclassified';
+  select.addEventListener('change',()=>{
+   const d=evidenceDecisions.get(row.id)||{};
+   evidenceDecisions.set(row.id,{...d,classification:select.value,reviewed:false});
+   reviewed.checked=false;refreshStats();
+  });
+  classificationCell.appendChild(select);
+  const prior=CavryonReviewMemory.candidates(row,restoredReviewMemory.evidence);
+  if(prior.length){
+   const suggestion=document.createElement('div');suggestion.className='reuse-suggestion';
+   const label=document.createElement('div');label.textContent='Prior '+prior[0].month+' suggestion: '+prior[0].classification+'. Not verified for this transaction.';suggestion.appendChild(label);
+   const apply=document.createElement('button');apply.type='button';apply.className='btn';apply.textContent='Apply as draft (review required)';
+   apply.addEventListener('click',()=>{
+    select.value=prior[0].classification;
+    const d=evidenceDecisions.get(row.id)||{};
+    evidenceDecisions.set(row.id,{...d,classification:prior[0].classification,reviewed:false});
+    pilotRuns.set(row.month,CavryonPilot.recordReuse(pilotFor(row.month)));renderPilot();
+    reviewed.checked=false;refreshStats();
+    suggestion.querySelector('div').textContent='Draft applied from '+prior[0].month+'. Verify against this month’s source evidence before closing.';
+   });
+   suggestion.appendChild(apply);classificationCell.appendChild(suggestion);
+  }
+  tr.appendChild(classificationCell);
+  const noteCell=document.createElement('td'),note=document.createElement('input');note.type='text';note.maxLength=240;
+  note.placeholder='Invoice / explanation';note.value=evidenceDecisions.get(row.id)?.note||'';
+  note.setAttribute('aria-label','Evidence note for '+row.date+' '+row.description);
+  note.addEventListener('change',()=>{
+   const d=evidenceDecisions.get(row.id)||{};evidenceDecisions.set(row.id,{...d,note:note.value.slice(0,240),reviewed:false});
+   reviewed.checked=false;refreshStats();
+  });
+  noteCell.appendChild(note);tr.appendChild(noteCell);
+  const reviewCell=document.createElement('td'),reviewed=document.createElement('input');reviewed.type='checkbox';
+  reviewed.checked=evidenceDecisions.get(row.id)?.reviewed===true;
+  reviewed.setAttribute('aria-label','Mark reviewed '+row.date+' '+row.description);
+  reviewed.addEventListener('change',()=>{
+   if(reviewed.checked&&select.value==='Unclassified'){
+    reviewed.checked=false;stats.textContent='Choose a draft classification before marking a transaction reviewed.';return;
+   }
+   const d=evidenceDecisions.get(row.id)||{};
+   evidenceDecisions.set(row.id,{...d,classification:select.value,note:note.value.slice(0,240),reviewed:reviewed.checked});
+   refreshStats();renderPilot();
+  });
+  reviewCell.appendChild(reviewed);tr.appendChild(reviewCell);body.appendChild(tr);
+ }
+ table.appendChild(body);tableWrap.appendChild(table);details.appendChild(tableWrap);
+ const download=document.createElement('button');download.type='button';download.className='btn evidence-export';
+ download.textContent='Export source transactions and draft review CSV';
+ download.addEventListener('click',()=>{
+  const output=csvEvidence(category,evidenceRows);
+  const url=URL.createObjectURL(new Blob([output],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='cavryon-'+category+'-evidence-'+latestMonthlyReport.month+'.csv';a.click();URL.revokeObjectURL(url);
+ });
+ details.appendChild(download);card.appendChild(details);refreshStats();
+}
+
+function appendInvestigation(card,category,proof){
+ const month=latestMonthlyReport.month,rows=proof.rows,id=CavryonInvestigations.key(month,category);
+ const wrap=document.createElement('div');wrap.className='review-case-controls';
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='btn review-case-open';
+ toggle.textContent='Open investigation · '+rows.length+' transactions';toggle.setAttribute('aria-expanded','false');
+ const panel=document.createElement('div');panel.className='review-case-panel';panel.hidden=true;
+ const status=document.createElement('div');status.className='review-case-status';
+ const notice=document.createElement('div');notice.className='muted';
+ notice.style.fontSize='11px';notice.textContent='Session-only decision record. Not an accounting approval, permanent record, or external workflow.';
+ const ownerLabel=document.createElement('label');ownerLabel.textContent='Investigation owner';
+ const owner=document.createElement('input');owner.maxLength=100;owner.placeholder='Person responsible for review';
+ owner.setAttribute('aria-label','Investigation owner '+category);ownerLabel.appendChild(owner);
+ const decisionLabel=document.createElement('label');decisionLabel.textContent='Resolution and supporting evidence reference';
+ const resolution=document.createElement('textarea');resolution.maxLength=500;
+ resolution.placeholder='Describe classification decision and source invoice/reference';
+ resolution.setAttribute('aria-label','Resolution and supporting evidence '+category);decisionLabel.appendChild(resolution);
+ const feedback=document.createElement('div');feedback.className='case-feedback';feedback.setAttribute('role','status');
+ const history=document.createElement('div');history.className='case-history';
+ const actions=document.createElement('div');actions.className='case-actions';
+ const previouslySaved=restoredReviewMemory.cases.find(x=>x.month===month&&x.category===category);
+ if(previouslySaved){
+  const recover=document.createElement('button');recover.type='button';recover.className='btn';recover.textContent='Reuse saved case notes as draft';
+  recover.addEventListener('click',()=>{
+   const current=caseFor(month,category);
+   const candidate=CavryonInvestigations.edit(current,{owner:previouslySaved.owner,resolution:previouslySaved.resolution});
+   investigationCases.set(id,{...candidate,status:'open',history:[]});
+   feedback.textContent='Imported prior notes as a new draft. Prior closure and approvals were not restored.';
+   refresh();
+  });
+  actions.appendChild(recover);
+ }
+
+ const save=document.createElement('button');save.type='button';save.className='btn';save.textContent='Save draft';
+ const review=document.createElement('button');review.type='button';review.className='btn';review.textContent='Mark in review';
+ const close=document.createElement('button');close.type='button';close.className='btn btn-primary';close.textContent='Close investigation';
+ const reopen=document.createElement('button');reopen.type='button';reopen.className='btn';reopen.textContent='Reopen';
+ const download=document.createElement('button');download.type='button';download.className='btn';download.textContent='Export decision history CSV';
+ const refresh=()=>{
+  const c=caseFor(month,category);
+  status.textContent='Case '+id+' · '+c.status.replace('-',' ')+' · '+reviewedEvidenceCount(rows)+' of '+rows.length+' transactions reviewed';
+  owner.value=c.owner;resolution.value=c.resolution;
+  history.replaceChildren();
+  if(c.history.length){
+   const heading=document.createElement('strong');heading.textContent='Decision history in this session';history.appendChild(heading);
+   for(const step of c.history){
+    const p=document.createElement('div');p.textContent=step.at+' · '+step.from+' → '+step.to+' · '+step.owner+
+      ' · '+step.reviewed+'/'+step.total+' evidence rows reviewed'+(step.decision?' · '+step.decision:'');
+    history.appendChild(p);
+   }
+  }else history.textContent='No status transitions recorded in this session.';
+  close.disabled=c.status==='closed';reopen.disabled=c.status!=='closed';
+ };
+ const saveFields=()=>{
+  const c=CavryonInvestigations.edit(caseFor(month,category),{owner:owner.value,resolution:resolution.value});
+  investigationCases.set(id,c);return c;
+ };
+ const changeStatus=target=>{
+  const c=saveFields();
+  const counts={total:rows.length,reviewed:reviewedEvidenceCount(rows)};
+  const result=CavryonInvestigations.transition(c,target,counts,new Date().toISOString());
+  investigationCases.set(id,result.caseData);
+  feedback.textContent=result.issues.length?result.issues.join(' · '):'Decision state updated in this tab only; export the history to retain it.';
+  refresh();renderPilot();
+ };
+ toggle.addEventListener('click',()=>{
+  panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));
+  if(!panel.hidden){
+   const evidence=card.querySelector('details.review-evidence');if(evidence)evidence.open=true;
+   toggle.textContent='Hide investigation · '+rows.length+' transactions';
+   refresh();panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }else toggle.textContent='Open investigation · '+rows.length+' transactions';
+ });
+ save.addEventListener('click',()=>{saveFields();feedback.textContent='Draft fields updated in this tab only. No status transition recorded.';refresh()});
+ review.addEventListener('click',()=>changeStatus('in-review'));
+ close.addEventListener('click',()=>changeStatus('closed'));
+ reopen.addEventListener('click',()=>changeStatus('open'));
+ download.addEventListener('click',()=>{
+  const csv=CavryonInvestigations.exportCSV([saveFields()]);
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='cavryon-decision-history-'+month+'-'+category+'.csv';a.click();URL.revokeObjectURL(url);
+  feedback.textContent='CSV downloaded. Session-only records are lost on refresh.';
+ });
+ for(const button of [save,review,close,reopen,download])actions.appendChild(button);
+ panel.appendChild(status);panel.appendChild(notice);panel.appendChild(ownerLabel);panel.appendChild(decisionLabel);
+ panel.appendChild(actions);panel.appendChild(feedback);panel.appendChild(history);
+ wrap.appendChild(toggle);wrap.appendChild(panel);card.appendChild(wrap);
+}
+function renderMonthlyReview(){
+ const monthEl=$('reviewMonth'),oldMonth=monthEl.value;
+ const monthSet=new Set();
+ for(const type of ['bank','shopify','meta','payouts'])for(const row of sources[type])if(/^\d{4}-\d{2}$/.test(row.date||''))monthSet.add(row.date);
+ const months=[...monthSet].sort();
+ monthEl.replaceChildren();
+ const chosen=months.includes(oldMonth)?oldMonth:(mercuryStatements.at(-1)?.month||months.at(-1)||'');
+ for(const month of months){const o=document.createElement('option');o.value=month;o.textContent=month;monthEl.appendChild(o)}
+ if(!months.length){
+  $('reviewSourceStatus').textContent='No uploaded financial sources. Upload Mercury, Shopify or Meta files to create a source-based month-end report.';
+  $('reviewMetrics').replaceChildren();$('reviewFindings').replaceChildren();latestMonthlyReport=null;renderPilot();return;
+ }
+ monthEl.value=months.includes(chosen)?chosen:months.at(-1);
+ renderPilot();
+ const report=CavryonMonthlyReview.build({month:monthEl.value,bank:sources.bank,shopify:sources.shopify,meta:sources.meta,payouts:sources.payouts,statements:mercuryStatements,reconciliation:reconciliationRows});
+ latestMonthlyReport=report;
+ $('reviewSourceStatus').textContent=(fictional?'FICTIONAL DEMO ONLY — ':'')+'Review '+report.month+' · Mercury: '+report.sourceLabels.bank+' · Shopify: '+report.sourceLabels.shopify+' · Meta: '+report.sourceLabels.meta+'.';
+ const tiles=[
+  {name:'Net bank cash movement',value:report.bank.available?fmtExact(report.bank.net):'Not uploaded',proof:report.sourceLabels.bank},
+  {name:'Closing bank balance',value:report.bank.verified?fmtExact(report.bank.closing):'Not verified',proof:'Requires an internally reconciled Mercury monthly PDF'},
+  {name:'Shopify gross order totals',value:report.shopify.available?fmtExact(report.shopify.orderTotal):'Not uploaded',proof:report.shopify.available?'Refunds shown separately: '+fmtExact(report.shopify.refundTotal):'Shopify orders export missing'},
+  {name:'Matched payout amount',value:report.payouts.available&&report.bank.available?fmtExact(report.payouts.matchedAmount):'Not available',proof:report.payouts.available?report.payouts.matched+' one-to-one candidate matches':'Shopify payout export missing'}
+ ];
+ const container=$('reviewMetrics');container.replaceChildren();
+ for(const tile of tiles){const wrap=document.createElement('div');wrap.className='review-tile';
+  const small=document.createElement('small');small.textContent=tile.name;
+  const value=document.createElement('strong');value.textContent=tile.value;
+  const proof=document.createElement('div');proof.className='proof';proof.textContent=tile.proof;
+  wrap.appendChild(small);wrap.appendChild(value);wrap.appendChild(proof);container.appendChild(wrap)}
+ const findings=$('reviewFindings');findings.replaceChildren();
+ for(const item of report.findings){
+  const card=document.createElement('div');card.className='review-finding';
+  const status=document.createElement('span');status.className='review-status '+item.status;status.textContent=item.status;
+  const heading=document.createElement('h4');heading.textContent=item.title;
+  const detail=document.createElement('p');detail.textContent=item.detail;
+  const next=document.createElement('p');next.className='next';next.textContent='Next action: '+item.action;
+  card.appendChild(status);card.appendChild(heading);card.appendChild(detail);card.appendChild(next);
+  const proof=report.evidence?.[item.key];
+  if(proof?.rows?.length){
+   appendInvestigation(card,item.key,proof);
+   appendEvidenceToFinding(card,item.key,proof.rows);
+  }
+  findings.appendChild(card);
+ }
+}
+function snapshotEvidenceRows(){
+ const rows=[];
+ const seen=new Set();
+ for(const month of [...new Set(sources.bank.map(x=>x.date))]){
+  if(!/^\d{4}-\d{2}$/.test(month))continue;
+  const result=CavryonMonthlyReview.evidence({month,bank:sources.bank});
+  for(const group of Object.values(result))for(const row of group.rows){
+   if(!seen.has(row.id)){rows.push(row);seen.add(row.id)}
+  }
+ }
+ return rows;
+}
+$('reviewBackupExport').addEventListener('click',()=>{
+ const snapshot=CavryonReviewMemory.pack({
+   cases:[...investigationCases.values()],decisions:[...evidenceDecisions.entries()],rows:snapshotEvidenceRows(),customCash:customCashState
+ });
+ const link=URL.createObjectURL(new Blob([snapshot],{type:'application/json;charset=utf-8'}));
+ const a=document.createElement('a');a.href=link;a.download='cavryon-review-backup.json';a.click();URL.revokeObjectURL(link);
+ $('reviewMemoryMessage').textContent='Review backup downloaded. Keep it securely: it contains draft classifications, notes and case decisions, but not complete bank transaction files.';
+});
+$('reviewBackupInput').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ try{
+  if(file.size>2_000_000)throw Error('Review backup must be 2 MB or smaller');
+  const restored=CavryonReviewMemory.unpack(await file.text());
+  restoredReviewMemory=restored;
+  customCashState=CavryonCustomCash.validateState(restored.customCash);
+  saveCustomCash();
+  $('reviewMemoryMessage').textContent='Loaded '+restored.evidence.length+' prior evidence decision(s) and '+restored.cases.length+' case(s). Open a finding to apply individual suggestions; none were automatically marked reviewed or closed.';
+  renderMonthlyReview();renderBankCashFlow(bankMonths());
+ }catch(err){$('reviewMemoryMessage').textContent='Review backup rejected: '+err.message}
+});
+$('reviewMonth').addEventListener('change',renderMonthlyReview);
+$('reviewExport').addEventListener('click',()=>{
+ if(!latestMonthlyReport)return;
+ const content=CavryonMonthlyReview.csv(latestMonthlyReport);
+ const u=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=u;a.download='cavryon-month-end-'+latestMonthlyReport.month+'.csv';a.click();URL.revokeObjectURL(u);
+});
+const CUSTOM_CASH_STORAGE_KEY='cavryon.customCash.v1';
+let customCashState={assignments:[],rules:[]};
+try{
+ const saved=localStorage.getItem(CUSTOM_CASH_STORAGE_KEY);
+ if(saved)customCashState=CavryonCustomCash.validateState(JSON.parse(saved));
+}catch(e){customCashState={assignments:[],rules:[]};}
+function saveCustomCash(){
+ customCashState=CavryonCustomCash.validateState(customCashState);
+ try{localStorage.setItem(CUSTOM_CASH_STORAGE_KEY,JSON.stringify(customCashState))}
+ catch(e){$('customCashFeedback').textContent='Custom category changes remain only in this tab because browser storage is unavailable. Export the review backup.'}
+}
+function categoryColor(key){
+ if(cashCategoryColors[key])return cashCategoryColors[key];
+ return key.startsWith('custom-in::')?'#00796b':key.startsWith('custom-out::')?'#95502f':'#71849a';
+}
+function refreshAfterCustomCash(category){
+ const month=$('cashMonthSelect').value;
+ renderBankCashFlow(bankMonths());
+ if(month&&[...$('cashMonthSelect').options].some(x=>x.value===month)){
+  $('cashMonthSelect').value=month;
+  breakdownCategory=category;
+  renderCashBreakdownMonth();
+ }
+}
+const cashCategoryColors={
+ shopify:'#158c75','bofa-in':'#37bca4','other-in':'#91e1c4',
+ meta:'#c46e45','wire':'#df956f','bofa-out':'#efb68b','fees':'#a76547','other-out':'#f5d4b9'
+};
+let breakdownMonth='',breakdownCategory='';
+function renderCashBreakdown(months){
+ const values=months.map(month=>CavryonCashCategories.monthData(sources.bank,month,customCashState));
+ const picker=$('cashMonthSelect'),previous=picker.value;
+ picker.replaceChildren();
+ const observed=values.filter(x=>x.available);
+ for(const row of observed){const option=document.createElement('option');option.value=row.month;option.textContent=row.month;picker.appendChild(option)}
+ if(!observed.length){
+  breakdownMonth='';$('cashBreakdownTotals').replaceChildren();$('cashBreakdownTransactions').textContent='No imported bank transactions to classify. Missing months are not treated as zero.';
+  $('cashBreakdownExport').disabled=true;return values;
+ }
+ breakdownMonth=observed.some(x=>x.month===previous)?previous:observed.at(-1).month;
+ picker.value=breakdownMonth;
+ breakdownCategory='';
+ renderCashBreakdownMonth(values);
+ return values;
+}
+function renderCashBreakdownMonth(months){
+ const month=$('cashMonthSelect').value;
+ const row=(months||[]).find(r=>r.month===month)||CavryonCashCategories.monthData(sources.bank,month,customCashState);
+ const container=$('cashBreakdownTotals');container.replaceChildren();
+ if(!row.available)return;
+ $('cashBreakdownExport').disabled=false;
+ for(const group of [
+  {title:'Deposits · '+fmtExact(row.deposits),categories:row.inbound,kind:'in'},
+  {title:'Withdrawals · '+fmtExact(-row.withdrawals),categories:row.outbound,kind:'out'}
+ ]){
+  const col=document.createElement('div');col.className='cash-breakdown-col';
+  const h=document.createElement('h4');h.textContent=group.title;col.appendChild(h);
+  for(const cat of group.categories){
+   const button=document.createElement('button');button.className='cash-breakdown-line';button.type='button';
+   const swatch=document.createElement('span');swatch.className='cash-swatch';swatch.style.background=categoryColor(cat.key);button.appendChild(swatch);
+   const name=document.createElement('span');name.className='cash-category-name';name.textContent=cat.label+' ('+cat.count+')';button.appendChild(name);
+   const amount=document.createElement('strong');amount.textContent=fmtExact(cat.total);button.appendChild(amount);
+   button.setAttribute('aria-label','Show '+cat.label+' transactions for '+row.month);
+   button.onclick=()=>showCashCategory(row.month,cat.key);
+   col.appendChild(button);
+  }
+  container.appendChild(col);
+ }
+ const disclaimer=document.createElement('p');disclaimer.className='cash-breakdown-warning';
+ disclaimer.textContent='BOFA deposits/transfers are not sales. Shopify bank deposits are payout receipts, not necessarily gross revenue. Meta and wire categories come from descriptions and require invoices/verification before treating them as expenses.';
+ container.appendChild(disclaimer);
+ if(breakdownCategory)showCashCategory(row.month,breakdownCategory);
+ else $('cashBreakdownTransactions').textContent='Select a category above or click a colored bar segment to see exact Mercury transactions.';
+}
+function showCashCategory(month,key){
+ const data=CavryonCashCategories.monthData(sources.bank,month,customCashState);
+ const category=[...data.inbound,...data.outbound].find(x=>x.key===key);
+ if(!category)return;
+ breakdownCategory=key;const el=$('cashBreakdownTransactions');el.replaceChildren();
+ const title=document.createElement('h4');title.textContent=month+' · '+category.label+' · '+fmtExact(category.total)+' · '+category.count+' transaction(s)';
+ el.appendChild(title);
+ if(!category.count){const p=document.createElement('p');p.textContent='No transactions in this category.';el.appendChild(p);return}
+ const scroll=document.createElement('div');scroll.className='cash-scroll';
+ const table=document.createElement('table');const header=document.createElement('tr');
+ for(const name of ['Date','Mercury / bank description','Cash movement','Source page','Custom category']){const th=document.createElement('th');th.textContent=name;header.appendChild(th)}
+ table.appendChild(header);
+ for(const r of category.rows){
+  const tr=document.createElement('tr');
+  for(const val of [r.day,r.description,fmtExact(r.amount),r.page===null?'Not available':String(r.page)]){
+   const td=document.createElement('td');td.textContent=val;tr.appendChild(td);
+  }
+  if(key==='other-in'||key==='other-out'||key.startsWith('custom-')){
+   const original=sources.bank[r.index];
+   const td=document.createElement('td'),tools=document.createElement('div');tools.className='cash-custom-tools';
+   const entry=document.createElement('input');entry.type='text';entry.maxLength=60;entry.className='cash-custom-input';
+   entry.placeholder='e.g. Shipping, Wholesale, Rent';
+   entry.setAttribute('aria-label','Custom category for '+r.day+' '+r.description);
+   const existing=CavryonCustomCash.resolve(customCashState,original,r.ordinal);
+   if(existing)entry.value=existing.label;
+   const rememberLabel=document.createElement('label'),remember=document.createElement('input');
+   remember.type='checkbox';
+   remember.checked=customCashState.rules.some(x=>x.key===CavryonCustomCash.ruleKey(original));
+   rememberLabel.appendChild(remember);rememberLabel.appendChild(document.createTextNode('Remember exact matching bank descriptions'));
+   const actions=document.createElement('div');actions.className='cash-custom-buttons';
+   const apply=document.createElement('button');apply.type='button';apply.className='btn';apply.textContent='Save category';
+   apply.setAttribute('aria-label','Save custom category for '+r.description);
+   apply.onclick=()=>{
+    try{
+     customCashState=CavryonCustomCash.assign(customCashState,original,r.ordinal,entry.value,remember.checked);
+     saveCustomCash();
+     $('customCashFeedback').textContent='Custom cash category saved. '+(remember.checked?'Exact matching descriptions will be categorized on future imports in this browser.':'Only this source transaction was changed.')+' Original bank amounts stay unchanged.';
+     refreshAfterCustomCash('custom-'+(original.amount>0?'in':'out')+'::'+entry.value.trim());
+    }catch(error){$('customCashFeedback').textContent='Category not saved: '+error.message}
+   };
+   actions.appendChild(apply);
+   if(existing){
+    const remove=document.createElement('button');remove.type='button';remove.className='btn';
+    remove.textContent='Remove custom';
+    remove.setAttribute('aria-label','Remove custom category for '+r.description);
+    remove.onclick=()=>{
+     customCashState=CavryonCustomCash.forget(customCashState,original,r.ordinal,true);
+     saveCustomCash();$('customCashFeedback').textContent='Custom assignment and matching rule cleared for this description.';
+     refreshAfterCustomCash(original.amount>0?'other-in':'other-out');
+    };
+    actions.appendChild(remove);
+   }
+   tools.appendChild(entry);tools.appendChild(rememberLabel);tools.appendChild(actions);
+   td.appendChild(tools);tr.appendChild(td);
+  }
+  table.appendChild(tr);
+ }
+ scroll.appendChild(table);el.appendChild(scroll);
+}
+$('customCashClear').addEventListener('click',()=>{
+ customCashState={assignments:[],rules:[]};saveCustomCash();
+ $('customCashFeedback').textContent='All locally remembered custom cash categories cleared.';
+ renderBankCashFlow(bankMonths());
+});
+$('cashMonthSelect').addEventListener('change',()=>{breakdownCategory='';renderCashBreakdownMonth()});
+$('cashBreakdownExport').addEventListener('click',()=>{
+ if(!breakdownMonth)return;
+ const report=CavryonCashCategories.monthData(sources.bank,$('cashMonthSelect').value,customCashState);
+ const content=CavryonCashCategories.csv(report),uri=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=uri;a.download='cavryon-cash-breakdown-'+report.month+'.csv';a.click();URL.revokeObjectURL(uri);
+});
+function renderBankCashFlow(ms){
+ const hasBank=sources.bank.length>0;
+ const shown=mercuryStatements.filter(x=>ms.includes(x.month));
+ const scoped=shown.length?CavryonBankBatch.totals(shown):null;
+ const continuity=CavryonBankBatch.continuity(shown);
+ const issue=continuity.issues.length>0;
+ const aggregates=CavryonFinance.bankCashByMonth(sources.bank,ms);
+ const deposits=aggregates.reduce((n,x)=>n+Math.round(x.deposits*100),0)/100;
+ const withdrawals=aggregates.reduce((n,x)=>n+Math.round(x.withdrawals*100),0)/100;
+ const net=Number((deposits+withdrawals).toFixed(2));
+ const statementValidated=Boolean(scoped?.verified&&bankVerification?.validated);
+ $('bankDeposits').textContent=hasBank?fmtExact(deposits):'Not uploaded';
+ $('bankWithdrawals').textContent=hasBank?fmtExact(withdrawals):'Not uploaded';
+ $('bankNet').textContent=hasBank?fmtExact(net):'Not uploaded';
+ $('bankNetLabel').textContent=hasBank?'Net cash movement ('+bankPeriod()+')':'Net cash movement';
+ $('bankClosing').textContent=statementValidated?fmtExact(scoped.closing):'Not verified';
+ $('bankClosingLabel').textContent=statementValidated?'Verified closing balance ('+scoped.asOf+')':'Statement closing balance';
+ const categorized=renderCashBreakdown(ms);
+ const max=Math.max(1,...aggregates.flatMap(x=>[x.deposits,Math.abs(x.withdrawals)]));
+ const legend=$('cashBreakdownLegend');legend.replaceChildren();
+ for(const key of [...CavryonCashCategories.inbound,...CavryonCashCategories.outbound]){
+  const span=document.createElement('span'),swatch=document.createElement('i');swatch.className='cash-swatch';swatch.style.background=cashCategoryColors[key];
+  span.appendChild(swatch);span.appendChild(document.createTextNode(CavryonCashCategories.labels[key]));legend.appendChild(span);
+ }
+ const chart=$('bankCashChart');chart.replaceChildren();
+ for(const month of aggregates){
+  const group=categorized.find(x=>x.month===month.month);
+  const card=document.createElement('div');card.className='bank-month'+(month.available?'':' missing');
+  const title=document.createElement('span');title.className='bank-month-title';title.textContent=month.month;card.appendChild(title);
+  if(!month.available){
+   const empty=document.createElement('div');empty.className='bank-pair';empty.textContent='No bank data';card.appendChild(empty);
+  }else{
+   const pair=document.createElement('div');pair.className='bank-pair';
+   for(const item of [{label:'Deposits',value:month.deposits,kind:'in'},{label:'Withdrawals',value:Math.abs(month.withdrawals),kind:'out'}]){
+    const column=document.createElement('div');column.className='bank-bar-column';
+    const label=document.createElement('span');label.className='bank-bar-label';label.textContent=fmtCompact(item.value);
+    label.title=item.label+': '+fmtExact(item.kind==='out'?-item.value:item.value);
+    const bar=document.createElement('div');bar.className='bank-bar '+item.kind+' stacked';
+    bar.style.height=Math.max(2,120*item.value/max)+'px';
+    bar.title=label.title;
+    const categories=item.kind==='in'?group.inbound:group.outbound;
+    for(const cat of categories){
+     if(cat.total<=0)continue;
+     const seg=document.createElement('button');seg.type='button';seg.className='bank-bar-segment';
+     seg.style.height=(100*cat.total/item.value)+'%';seg.style.background=categoryColor(cat.key);
+     seg.title=cat.label+': '+fmtExact(cat.total)+' ('+cat.count+' transactions)';
+     seg.setAttribute('aria-label',month.month+' '+cat.label+': '+fmtExact(cat.total));
+     seg.onclick=()=>{
+      $('cashMonthSelect').value=month.month;
+      breakdownMonth=month.month;breakdownCategory='';
+      renderCashBreakdownMonth(categorized);
+      showCashCategory(month.month,cat.key);
+      $('cashBreakdownDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+     };
+     bar.appendChild(seg);
+    }
+    column.appendChild(label);column.appendChild(bar);pair.appendChild(column);
+   }
+   card.appendChild(pair);
+   const netLabel=document.createElement('div');netLabel.className='bank-net'+(month.net<0?' negative':'');
+   netLabel.textContent='Net '+fmtExact(month.net);card.appendChild(netLabel);
+  }
+  chart.appendChild(card);
+ }
+ $('bankCashNote').textContent=!hasBank?'No bank transactions imported. Upload your Mercury PDF or bank CSV to see actual cash movement.':(statementValidated?'Displayed '+shown.length+' verified Mercury month(s) ('+bankPeriod()+'): '+scoped.rows+' transactions and '+scoped.dailyMatches+' of '+scoped.dailyCount+' daily balances reconciled. '+(issue?'Month-to-month balance continuity issue: '+continuity.issues.map(x=>x.from+' → '+x.to+' ('+(x.type==='balance-mismatch'?'closing/opening mismatch':'missing month')+')').join('; ')+'.':'Consecutive statement balances '+(continuity.matched.length?'match':'have no adjacent pair to compare')+'.')+(mercuryStatements.length>shown.length?' '+(mercuryStatements.length-shown.length)+' older verified month(s) outside this reporting window.':''):'Unverified bank import: these figures are computed from selected transactions but have not been reconciled to an original statement. Missing months are not treated as zero.');
+}
+function render(){
+ const ms=months(),bankMs=bankMonths(),hasShopify=sources.shopify.length>0,hasMeta=sources.meta.length>0,hasBank=sources.bank.length>0;
+ const shownStatements=mercuryStatements.filter(x=>bankMs.includes(x.month));
+ const bankStats=shownStatements.length?CavryonBankBatch.totals(shownStatements):null;
+ const bankContinuity=CavryonBankBatch.continuity(shownStatements);
+ const currentMonth=new Date().toISOString().slice(0,7);
+ const refunds=sources.shopify.filter(r=>ms.includes(r.date)).reduce((n,r)=>n+(r.refundedAmount||0),0);
+ const values=ms.map(m=>({m,s:sum('shopify',[m]),a:sum('meta',[m])})),mx=Math.max(1,...values.flatMap(v=>[hasShopify?v.s:0,hasMeta?v.a:0]));
+ const entered=number($('balance').value),hasBalance=$('balance').value.trim()!==''&&Number.isFinite(entered);
+ $('cash').textContent=hasBalance?fmtExact(entered):'Not provided';
+ $('cashLabel').textContent=balanceOrigin==='statement'&&bankVerification?.validated?'Verified bank balance ('+bankVerification.asOf+')':(fictional?'Cash balance (sample)':'Cash balance (manual / not verified)');
+ $('sales').textContent=hasShopify?fmt(sum('shopify',ms)):'Not uploaded';
+ $('movement').textContent=hasBank?fmtExact(sum('bank',bankMs)):'Not uploaded';
+ $('movementLabel').textContent=hasBank?'Bank net movement ('+bankPeriod()+')':'Bank movement (not uploaded)';
+ $('adspend').textContent=hasMeta?fmt(sum('meta',ms)):'Not uploaded';
+ $('shopifyLoaded').textContent=hasShopify?(fictional?'Shopify: fictional sample':'Shopify: '+sources.shopify.length+' order rows loaded'):'Shopify: not uploaded';
+ $('shopifySummaryText').textContent=hasShopify?'Gross orders '+fmtExact(sum('shopify',ms)):'No order CSV available';
+ $('bankLoaded').textContent=hasBank?(fictional?'Mercury / bank: fictional sample':(bankVerification?.validated?'Mercury: '+mercuryStatements.length+' verified month(s)':'Bank: uploaded, not verified')):'Mercury / bank: not uploaded';
+ $('bankSummaryText').textContent=hasBank?(bankPeriod()+' · '+(bankStats?.rows??sources.bank.filter(x=>bankMs.includes(x.date)).length)+' transactions displayed'):'Choose Bank PDF and upload your Mercury statement';
+ $('metaLoaded').textContent=hasMeta?(fictional?'Meta Ads: fictional sample':'Meta Ads: imported'):'Meta Ads: not uploaded';
+ $('status').textContent=(fictional?'FICTIONAL SAMPLE — no actual business data. ':'UPLOADED SOURCES ONLY — no sample figures. ')+Object.entries(sources).map(([k,v])=>k+': '+(v.length?v.length+' rows':'not uploaded')).join(' · ');
+ $('bars').innerHTML=hasShopify||hasMeta?values.map(x=>'<div class="m">'+
+   (hasShopify?'<div class="bar-group"><span class="bar-value shopify-value" title="Shopify orders: '+fmt(x.s)+'">'+fmtCompact(x.s)+'</span><div class="b" role="img" aria-label="Shopify orders '+fmt(x.s)+'" title="Shopify orders: '+fmt(x.s)+'" style="height:'+Math.max(2,120*Math.max(0,x.s)/mx)+'px"></div></div>':'')+
+   (hasMeta?'<div class="bar-group"><span class="bar-value ads-value" title="Meta ad spend: '+fmt(x.a)+'">'+fmtCompact(x.a)+'</span><div class="a" role="img" aria-label="Meta ad spend '+fmt(x.a)+'" title="Meta ad spend: '+fmt(x.a)+'" style="height:'+Math.max(2,120*Math.max(0,x.a)/mx)+'px"></div></div>':'')+
+   '<span class="chart-month">'+x.m+(x.m===currentMonth?' *':'')+'</span></div>').join(''):'<p class="muted">Upload Shopify or Meta CSV to see monthly data. No sample data is used.</p>';
+ $('limitations').textContent=(fictional?'All displayed values are fictional sample data. ':'Data shown only for imported files. ')+(hasShopify?'Shopify gross order totals are before recorded refunds of '+fmtExact(refunds)+'; payout timing and fees are not deducted. ':'Shopify data is missing. ')+(hasMeta?'':'Meta Ads source missing; no Meta spending figure is inferred from bank charges. ')+(hasBank?'Bank covers only '+bankPeriod()+'. ':'Bank source missing. ')+'Transfers are not automatically revenue; no profit or ROAS is calculated.';
+ $('bankValidation').textContent=!hasBank?'Bank source not uploaded.':(bankVerification?.validated&&bankStats?'✓ MERCURY VERIFIED (DISPLAYED PERIOD '+bankPeriod()+'): '+bankStats.rows+' transactions across '+shownStatements.length+' month(s), deposits '+fmtExact(bankStats.deposits)+', withdrawals '+fmtExact(bankStats.withdrawals)+', '+bankStats.dailyMatches+' of '+bankStats.dailyCount+' daily balances matched. '+(bankContinuity.issues.length?'WARNING: consecutive statement balance mismatch/gap ('+bankContinuity.issues.map(x=>x.from+' → '+x.to).join(', ')+').':'Month-to-month balance continuity '+(bankContinuity.matched.length?'checked':'not applicable for one month')+'.'):('BANK DATA NOT RECONCILED — imported '+sources.bank.length+' transactions'+(bankVerification?' (statement total mismatch).':' (no statement reference).')));
+ renderBankCashFlow(bankMs);renderReconciliation();renderMonthlyReview();plan();
+}
+function plan(){
+ const present=$('balance').value.trim()!=='';
+ if(!present){$('forecast').textContent='';$('closing').textContent='Not available';$('low').textContent='Not available';$('brief').textContent='Enter a verified cash balance or upload a reconciled bank statement to run the forecast. Missing Shopify or Meta sources remain unavailable, not zero.';return;}
+ try {
+  const fields=['balance','receipts','payments','commitment','due'].map(id=>number($(id).value));
+  const result=CavryonFinance.forecast({opening:fields[0],receipts:fields[1],payments:fields[2],commitment:fields[3],due:fields[4]});
+  $('forecast').innerHTML=result.weeks.map(w=>'<tr><td>'+w.week+'</td><td>'+fmt(w.receipts)+'</td><td>'+fmt(w.payments)+'</td><td>'+fmt(w.closing)+'</td></tr>').join('');
+  $('closing').textContent=fmt(result.closing);$('low').textContent=fmt(result.lowest);
+  $('brief').textContent=(sources.shopify.length?'Imported Shopify order totals: '+fmt(sum('shopify',months()))+'. ':'Shopify totals unavailable. ')+(sources.meta.length?'Imported Meta spend: '+fmt(sum('meta',months()))+'. ':'Meta spend unavailable. ')+'Cash scenario ends at '+fmt(result.closing)+' with a low of '+fmt(result.lowest)+'. Forecast assumptions are manually entered and must be verified. This is not profit.';
+ }catch(error){$('forecast').textContent='';$('closing').textContent='—';$('low').textContent='—';$('brief').textContent='Enter valid cash forecast numbers: '+error.message;}
+}
+function uploadFeedback(id,message,ok){
+ const el=$(id+'Result');if(!el)return;
+ el.textContent=message;el.classList.toggle('ok',ok===true);el.classList.toggle('error',ok===false);
+}
+let pendingPdf=[];
+function resetPdfReview(){pendingPdf=[];pendingMercury=null;$('pdfReview').hidden=true;$('pdfRows').replaceChildren();$('pdfStatus').textContent='';$('pdfTextLines').textContent=''}
+function pdfRowView(rows,rawLines=[]){
+ pendingPdf=rows;
+ $('pdfRows').replaceChildren();
+ $('pdfTextLines').textContent=rawLines.slice(0,140).map(r=>'Page '+(r.page||'?')+': '+r.text).join('\n');
+ rows.slice(0,500).forEach((r,i)=>{
+  const tr=document.createElement('tr');
+  const tick=document.createElement('input');tick.type='checkbox';tick.checked=true;tick.setAttribute('aria-label','Include transaction '+(i+1));
+  const date=document.createElement('input');date.type='date';date.value=r.day;
+  const desc=document.createElement('input');desc.type='text';desc.value=r.description;desc.maxLength=250;
+  const amt=document.createElement('input');amt.type='number';amt.step='0.01';amt.placeholder='Confirm signed amount';if(r.amount!==null)amt.value=r.amount;
+  for(const el of [tick,date,desc,amt])el.style.minWidth='105px';
+  for(const el of [tick,date,desc]){const td=document.createElement('td');td.appendChild(el);tr.appendChild(td)}
+  const amountCell=document.createElement('td');amountCell.appendChild(amt);
+  if(Array.isArray(r.candidateAmounts)&&r.candidateAmounts.length){
+    const chooser=document.createElement('select');
+    chooser.setAttribute('aria-label','Select amount and transaction direction for row '+(i+1));
+    chooser.style.cssText='display:block;margin-top:8px;width:100%;max-width:300px;padding:9px;border:1px solid #bfd2e8;border-radius:8px;background:#fff;color:#25416a';
+    const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Select an amount from this PDF row';chooser.appendChild(placeholder);
+    for(const candidate of r.candidateAmounts){
+      for(const sign of (candidate.sign?[candidate.sign]:['out','in'])){
+        const option=document.createElement('option');
+        const signed=sign==='out'?-candidate.magnitude:candidate.magnitude;
+        option.value=String(signed);
+        option.textContent=(sign==='out'?'Money out -$':'Money in +$')+candidate.magnitude.toFixed(2)+(r.candidateAmounts.length>1?' · check statement column':'');
+        chooser.appendChild(option);
+      }
+    }
+    chooser.addEventListener('change',()=>{if(chooser.value)amt.value=chooser.value});
+    amountCell.appendChild(chooser);
+    const hint=document.createElement('small');
+    hint.textContent=r.warning||'Confirm amount and direction against the statement.';
+    hint.style.cssText='display:block;margin-top:6px;font-size:11px;color:#83622b';
+    amountCell.appendChild(hint);
+  }
+  tr.appendChild(amountCell);
+  const pg=document.createElement('td');pg.textContent=r.page||'—';tr.appendChild(pg);
+  $('pdfRows').appendChild(tr);
+ });
+ $('pdfReview').hidden=false;
+ $('pdfStatus').textContent=rows.length+' candidate transaction lines found. Positive numbers are money in and negative numbers are money out when the statement convention is confirmed. Review all entries against the PDF. If something is missing, add a row manually. The preview does not establish statement completeness.';
+ $('pdfReview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('addPdfRow').addEventListener('click',()=>{
+ if($('pdfRows').children.length>=500){$('pdfStatus').textContent='Maximum 500 rows in this pilot.';return}
+ const tr=document.createElement('tr');
+ const tick=document.createElement('input');tick.type='checkbox';tick.checked=true;
+ const date=document.createElement('input');date.type='date';
+ const desc=document.createElement('input');desc.type='text';desc.placeholder='Transaction description';
+ const amt=document.createElement('input');amt.type='number';amt.step='0.01';amt.placeholder='Signed amount';
+ for(const input of [tick,date,desc,amt]){const td=document.createElement('td');td.appendChild(input);tr.appendChild(td)}
+ const pg=document.createElement('td');pg.textContent='Manual';tr.appendChild(pg);
+ $('pdfRows').appendChild(tr);
+ $('pdfStatus').textContent='Manual row added. Enter the date, description and signed amount after checking the original PDF.';
+});
+function loadPdfJs(){
+ return new Promise((resolve,reject)=>{
+  if(window.pdfjsLib){resolve(window.pdfjsLib);return}
+  const script=document.createElement('script');
+  script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  script.crossOrigin='anonymous';
+  script.onload=()=>window.pdfjsLib?resolve(window.pdfjsLib):reject(Error('PDF reader unavailable.'));
+  script.onerror=()=>reject(Error('Unable to load the PDF reader library. Check your network connection.'));
+  document.head.appendChild(script);
+ });
+}
+async function pdfLines(file){
+ const lib=await loadPdfJs();
+ lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+ if(doc.numPages>20)throw Error('PDF exceeds the 20-page limit for this pilot.');
+ const lines=[];
+ for(let p=1;p<=doc.numPages;p++){
+  const page=await doc.getPage(p),content=await page.getTextContent();
+  const groups=new Map();
+  for(const item of content.items){
+   const str=String(item.str||'').trim();
+   if(!str)continue;
+   const y=Math.round(item.transform?.[5]||0);
+   const list=groups.get(y)||[];list.push({x:item.transform?.[4]||0,str});groups.set(y,list);
+  }
+  for(const [y,parts] of groups.entries())lines.push({page:p,y,text:parts.sort((a,b)=>a.x-b.x).map(v=>v.str).join(' ')});
+ }
+ return lines;
+}
+$('bankPdf').addEventListener('change',async event=>{
+ const files=Array.from(event.target.files||[]);event.target.value='';if(!files.length)return;
+ resetPdfReview();
+ if(files.length>12){uploadFeedback('bankPdf','Select up to 12 Mercury PDFs per batch.',false);return}
+ $('status').textContent='Reading '+files.length+' PDF statement(s) locally…';
+ uploadFeedback('bankPdf','Reading '+files.length+' PDF statement(s)…',null);
+ const verified=[],rejected=[];
+ for(const file of files){
+  if(file.size>8*1024*1024){rejected.push({filename:file.name,reason:'File exceeds 8 MB'});continue}
+  if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){rejected.push({filename:file.name,reason:'Not a PDF'});continue}
+  try{
+   const lines=await pdfLines(file);
+   const mercury=CavryonMercury.extract(lines);
+   if(mercury?.validated){verified.push(CavryonBankBatch.validatedStatement(mercury,file.name));continue}
+   if(files.length>1){rejected.push({filename:file.name,reason:mercury?'Mercury PDF failed reconciliation':'Unsupported/scanned statement. Upload separately for review.'});continue}
+   if(!lines.length){rejected.push({filename:file.name,reason:'No selectable text'});continue}
+   const yearHint=file.name.match(/(?:19|20)\d{2}/);
+   if(!$('pdfYear').value&&yearHint)$('pdfYear').value=yearHint[0];
+   const candidates=mercury?mercury.transactions.map(t=>({...t,warning:'Unreconciled statement; verify all rows.'})):CavryonPdf.extractBankCandidates(lines,{statementYear:Number($('pdfYear').value),unsignedMeansInflow:$('pdfUnsignedPositive').checked});
+   pendingMercury=mercury;
+   pdfRowView(candidates,lines);
+   $('pdfStatus').textContent='Statement did not reconcile. Review the selected transaction rows against the original PDF.';
+  }catch(err){rejected.push({filename:file.name,reason:err.message})}
+ }
+ const batch=CavryonBankBatch.merge(mercuryStatements,verified);
+ const accepted=verified.filter((x,i,all)=>batch.added.includes(x.month)&&all.findIndex(y=>y.month===x.month)===i);
+ const failed=rejected.concat(batch.rejected);
+ if(accepted.length){
+  mergeMercuryStatements(accepted);
+  $('status').textContent='Imported '+accepted.length+' verified Mercury month(s). '+failed.length+' file(s) skipped; see results below.';
+  $('bankCashSection').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ showBankBatchReport(accepted,failed);
+ uploadFeedback('bankPdf',accepted.length+' verified month(s) imported; '+failed.length+' skipped',failed.length===0&&accepted.length>0);
+ if(!accepted.length&&!pendingMercury)$('status').textContent='No new verified Mercury months imported: '+failed.map(x=>x.filename+': '+x.reason).join(' · ');
+});
+$('confirmPdf').addEventListener('click',()=>{
+ try{
+  const selected=Array.from($('pdfRows').children).filter(row=>row.querySelector('input[type=checkbox]').checked);
+  const reviewed=selected.map(row=>{
+   const cells=row.querySelectorAll('input');return {day:cells[1].value,description:cells[2].value,amount:cells[3].value};
+  });
+  const clean=CavryonPdf.validateReviewedRows(reviewed);
+  if(mercuryStatements.length)throw Error('Cannot merge unverified manual rows with verified Mercury months. Clear bank data to replace the batch.');
+  const mercury=pendingMercury;
+  const verified=mercury?CavryonMercury.validateReviewed(clean,mercury):null;
+  firstRealUpload();
+  sources.bank=clean;
+  bankVerification=verified?{...verified,asOf:mercury.transactions.at(-1)?.day||'statement close'}:null;
+  if(verified?.validated){
+   $('balance').value=String(verified.closing);balanceOrigin='statement';
+  }
+  resetPdfReview();render();uploadFeedback('bankPdf',verified?.validated?'✓ Bank PDF verified: '+clean.length+' transactions':'Bank PDF uploaded but NOT reconciled',verified?.validated===true);
+  $('status').textContent='Imported '+clean.length+' bank transactions. '+(verified?.validated?'Statement totals and daily balances VERIFIED.':'Bank statement NOT VERIFIED. Review source totals before relying on the figures.');
+ }catch(error){$('pdfStatus').textContent=error.message}
+});
+$('cancelPdf').addEventListener('click',()=>{resetPdfReview();$('status').textContent='PDF import canceled; no PDF transactions were imported.'});
+for(const x of ['bank','shopify','meta','payouts'])$(x).addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ if(f.size>5e6){uploadFeedback(x,'File exceeds 5 MB limit.',false);return}
+ uploadFeedback(x,'Reading '+f.name+'…',null);
+ try{
+  const text=await f.text();
+  if(x==='payouts'){
+   const info=CavryonPayout.inspect(text);
+   if(info.needsMapping||(info.isTransactionLevel&&!info.payoutId)){
+    showPayoutMapping(text,f.name,info);
+    uploadFeedback(x,info.needsMapping?'Unrecognized date/net payout columns. Review mapping below.':'Transaction-level CSV detected. Confirm grouping below.',null);
+    return;
+   }
+   const parsed=CavryonPayout.parse(text);
+   if(parsed.rejected)throw Error(parsed.rejected+' payout row(s) have invalid dates or net amounts; review the export.');
+   acceptPayoutImport(parsed,f.name);
+   return;
+  }
+  const p=parse(x,text);firstRealUpload();sources[x]=p.entries;
+  if(x==='bank'){bankVerification=null;mercuryStatements=[];$('bankBatchReport').textContent='Bank CSV replaced previously imported Mercury months.';if(balanceOrigin==='statement'){$('balance').value='';balanceOrigin='missing'}}
+  render();
+  $('status').textContent+=' · '+x+' rejected '+p.rejected+' rows. Verify sign and columns.';
+  uploadFeedback(x,'✓ '+f.name+' — '+p.entries.length+' rows loaded'+(p.rejected?' ('+p.rejected+' rejected)':''),true);
+ }catch(err){$('status').textContent='CSV error: '+err.message;uploadFeedback(x,'Upload failed: '+err.message,false)}
+});
+for(const x of ['balance','receipts','payments','commitment','due'])$(x).addEventListener('input',()=>{if(x==='balance'){balanceOrigin='manual';render()}else plan()});
+$('sample').onclick=()=>{clearPayoutMapping();resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sample()};$('reset').onclick=()=>{pilotRuns.clear();evidenceDecisions.clear();investigationCases.clear();restoredReviewMemory={evidence:[],cases:[]};$('reviewMemoryMessage').textContent='No previous review backup loaded.';clearPayoutMapping();resetPdfReview();for(const x of ['bank','bankPdf','shopify','meta','payouts'])uploadFeedback(x,'No file selected',null);sources={bank:[],shopify:[],meta:[],payouts:[]};fictional=false;realStarted=false;bankVerification=null;mercuryStatements=[];$('bankBatchReport').textContent='No Mercury statements loaded.';balanceOrigin='missing';$('balance').value='';for(const id of ['receipts','payments','commitment','due'])$(id).value='';render()};
+$('export').onclick=()=>{const rows=['month,shopify_order_sales,meta_spend,bank_net_movement',...months().map(m=>[m,sources.shopify.length?sum('shopify',[m]):'',sources.meta.length?sum('meta',[m]):'',sources.bank.length?sum('bank',[m]):''].join(','))];const u=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='cavryon-summary.csv';a.click();URL.revokeObjectURL(u)};sample();
+</script></body></html>

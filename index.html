@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cavryon | Governed Financial Decisions</title>
-  <meta name="description" content="Cavryon helps growing businesses assemble the facts behind important financial decisions, evaluate scenarios, preserve approvals, and monitor whether assumptions remain valid.">
+  <title>Cavryon | Financial Clarity for Founders</title>
+  <meta name="description" content="Cavryon helps founders understand sales, spending, cash movement, and upcoming commitments with simple financial visibility and planning.">
   <link rel="canonical" href="https://www.cavryon.ai/">
   <link rel="icon" type="image/svg+xml" href="/cavryon-favicon.svg">
-  <meta property="og:title" content="Cavryon | Governed Financial Decisions">
-  <meta property="og:description" content="Make important financial decisions with confidence—and preserve why they were approved.">
+  <meta property="og:title" content="Cavryon | Financial Clarity for Founders">
+  <meta property="og:description" content="Know where your money goes and what you can afford next.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.cavryon.ai/">
   <meta name="theme-color" content="#f7f8fb">
@@ -842,7 +842,26 @@
       .decision-state-btn { font-size: 9px; }
       .lineage-mini { gap: 4px; font-size: 7px; }
     }
-  </style>
+  
+/* Founder refresh: keep the full hero readable at every viewport width. */
+.hero-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,3vw,50px); }
+.hero-grid > div { min-width:0; }
+.hero-grid h1 { max-width:100%; font-size:clamp(36px,4.15vw,62px);line-height:1.10;letter-spacing:-.048em;overflow-wrap:normal; }
+.headline-accent { display:inline;white-space:normal;overflow-wrap:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone; }
+.headline-accent::after { display:none; }
+.hero-grid .hero-copy { max-width:60ch; }
+.hero-visual { min-width:0; }
+@media(max-width:1050px) {
+ .hero-grid { grid-template-columns:minmax(0,1fr); }
+ .hero-grid h1 { max-width:850px;font-size:clamp(38px,5.4vw,62px); }
+ .hero-visual { max-width:700px;width:100%;justify-self:center; }
+}
+@media(max-width:640px) {
+ .hero {padding-top:48px;}
+ .hero-grid h1 {font-size:clamp(35px,8.1vw,50px);line-height:1.13;letter-spacing:-.04em;}
+ .hero-badge {max-width:100%;white-space:normal;line-height:1.4;}
+}
+</style>
 </head>
 <body>
   <nav class="nav" aria-label="Primary navigation">
@@ -860,7 +879,7 @@
         <a href="/resources.html">Resources</a>
       </div>
       <div class="nav-actions">
-        <a class="btn btn-secondary" href="/prototype">Explore demo</a>
+        <a class="btn btn-secondary" href="/financial-health">Explore demo</a>
         <a class="btn btn-primary" href="https://calendly.com/y-cavryon" target="_blank" rel="noopener">Request early access</a>
       </div>
       <button class="menu-button" id="menuButton" type="button" aria-label="Open menu" aria-expanded="false">
@@ -872,7 +891,7 @@
       <a href="#use-cases">Use cases</a>
       <a href="#decision-memory">Decision Memory</a>
       <a href="/resources.html">Resources</a>
-      <a href="/prototype">Explore demo</a>
+      <a href="/financial-health">Explore demo</a>
       <a href="https://calendly.com/y-cavryon" target="_blank" rel="noopener">Request early access</a>
     </div>
   </nav>
@@ -881,17 +900,17 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="hero-badge"><span></span> Governed financial decisions for growing businesses</div>
-          <h1>Make important financial decisions with <span class="headline-accent">confidence.</span></h1>
-          <p class="lead hero-copy">Cavryon assembles the facts behind a financial decision, evaluates its future impact, records why it was approved, and monitors whether the underlying assumptions remain valid.</p><p class="motto-line"><span>Decide with context.</span><span>Reuse with control.</span></p>
+          <div class="hero-badge"><span></span> Financial clarity for founders and growing businesses</div>
+          <h1>Know where your money goes. <span class="headline-accent">Know what you can afford next.</span></h1>
+          <p class="lead hero-copy">Sales, bank transactions, advertising, and upcoming bills live in different places. Cavryon helps you review where money went and plan what comes next—with simple exports, no required accounting integration.</p><p class="motto-line"><span>See your money clearly.</span><span>Plan with confidence.</span></p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://calendly.com/y-cavryon" target="_blank" rel="noopener">
-              Request a decision review
+              Join the founder pilot
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="btn btn-secondary" href="/prototype">Explore the accounting demo</a>
+            <a class="btn btn-secondary" href="/financial-health">Explore financial health demo</a>
           </div>
-          <p class="trust-line">Early-stage product direction · Fictional demo data · Human approval remains in control</p>
+          <p class="trust-line">Early-stage founder pilot · Fictional demo data · Verify figures before making decisions</p>
         </div>
 
         <div class="hero-visual">
@@ -962,7 +981,7 @@
             <div class="check"><span>✓</span><div>Reuse only within approved boundaries.</div></div>
             <div class="check"><span>✓</span><div>Route material changes back for review.</div></div>
           </div>
-          <a class="btn btn-secondary" href="/prototype">Explore the two-close-cycle demo</a>
+          <a class="btn btn-secondary" href="/financial-health">Explore the financial health demo</a>
         </div>
         <div class="timeline" aria-label="Decision Memory example">
           <div class="timeline-card">
@@ -1144,7 +1163,7 @@
     <div class="container footer-inner">
       <div><strong style="color:#c5d0dd">Cavryon</strong><br>Decide with context. Reuse with control.</div>
       <div class="footer-links">
-        <a href="/prototype">Accounting demo</a>
+        <a href="/financial-health">Accounting demo</a>
         <a href="/resources.html">Resources</a>
         <a href="/blog">Blog</a>
         <a href="/contact.html">Contact</a>
